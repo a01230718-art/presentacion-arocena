@@ -1,0 +1,3069 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AROCENA A LA MESA — 16 Plantillas Editables (16:9)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --charcoal: #171717;
+      --obsidian: #0F0F0F;
+      --burgundy: #54242C;
+      --burgundy-bright: #7A2F3D;
+      --ivory: #E9E5DC;
+      --ivory-bright: #F4F1EA;
+      --sand: #D7C5A5;
+      --olive: #A6A078;
+      --olive-deep: #6C6848;
+      --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-cond: 'Barlow Condensed', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0B0B0B;
+      color: var(--ivory-bright);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Barra superior de herramientas (oculta al exportar PDF) */
+    .toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      min-height: 58px;
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(15, 15, 15, 0.94);
+      border-bottom: 1px solid rgba(244, 241, 234, 0.12);
+      backdrop-filter: blur(14px);
+    }
+
+    .toolbar__brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .toolbar__brand strong {
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .toolbar__brand em {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      color: var(--sand);
+    }
+
+    .toolbar__pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(215, 197, 165, 0.14);
+      color: var(--sand);
+      font-family: var(--font-cond);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .toolbar__actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .t-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 241, 234, 0.2);
+      background: rgba(244, 241, 234, 0.06);
+      color: var(--ivory-bright);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 180ms ease;
+      white-space: nowrap;
+    }
+
+    .t-btn:hover { background: var(--ivory-bright); color: var(--charcoal); }
+    .t-btn.is-active { background: var(--sand); color: var(--charcoal); border-color: var(--sand); }
+    .t-btn--primary { background: var(--burgundy); border-color: var(--burgundy); color: #fff; }
+    .t-btn--primary:hover { background: var(--burgundy-bright); color: #fff; }
+    .t-btn--ghost { border-color: rgba(244, 241, 234, 0.12); color: rgba(244, 241, 234, 0.72); }
+
+    /* Banner discreto cuando el modo edición está activo */
+    .edit-banner {
+      display: none;
+      position: fixed;
+      top: 58px;
+      left: 0;
+      right: 0;
+      z-index: 95;
+      padding: 8px 20px;
+      background: rgba(84, 36, 44, 0.96);
+      border-bottom: 1px solid rgba(215, 197, 165, 0.28);
+      color: var(--ivory-bright);
+      font-size: 12.5px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+
+    body.is-editing .edit-banner { display: block; }
+    body.is-editing .deck-viewport { padding-top: 112px; }
+
+    /* Contenedor */
+    .deck-viewport {
+      padding: 82px 24px 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 34px;
+    }
+
+    body.mode-present .deck-viewport {
+      height: 100vh;
+      padding: 72px 24px 66px;
+      justify-content: center;
+      gap: 0;
+    }
+
+    body.mode-present .slide-wrap { display: none; }
+    body.mode-present .slide-wrap.is-current { display: block; }
+
+    body.mode-grid .deck-viewport {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 1440px;
+      margin: 0 auto;
+      gap: 28px;
+    }
+
+    body.mode-grid .slide-wrap { width: 100%; }
+
+    .slide-wrap { width: min(100%, 1160px); }
+
+    .slide-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-family: var(--font-cond);
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(244, 241, 234, 0.56);
+    }
+
+    /* Lienzo exacto 16:9 */
+    .slide {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      container-type: inline-size;
+    }
+
+    .slide--dark { background: var(--charcoal); color: var(--ivory-bright); }
+    .slide--obsidian { background: var(--obsidian); color: var(--ivory-bright); }
+    .slide--ivory { background: var(--ivory); color: var(--charcoal); }
+    .slide--ivory-bright { background: var(--ivory-bright); color: var(--charcoal); }
+    .slide--burgundy { background: var(--burgundy); color: var(--ivory-bright); }
+
+    .slide-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      padding: 4.5cqw 5.5cqw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Tipografía proporcional (cqw) */
+    .s-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6cqw;
+      font-family: var(--font-cond);
+      font-size: 1.18cqw;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--sand);
+    }
+
+    .slide--ivory .s-kicker,
+    .slide--ivory-bright .s-kicker { color: var(--burgundy); }
+
+    .s-dot {
+      width: 0.5cqw;
+      height: 0.5cqw;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .s-h1 {
+      margin: 0;
+      font-weight: 800;
+      letter-spacing: -0.044em;
+      line-height: 0.96;
+      font-size: 5cqw;
+    }
+
+    .s-h2 {
+      margin: 0.45cqw 0 0;
+      font-weight: 700;
+      letter-spacing: -0.038em;
+      line-height: 1.03;
+      font-size: 3.35cqw;
+    }
+
+    .s-h1 em, .s-h2 em {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 1.12em;
+    }
+
+    .slide--ivory em, .slide--ivory-bright em { color: var(--burgundy); }
+    .slide--dark em, .slide--obsidian em, .slide--burgundy em { color: var(--sand); }
+
+    .s-p {
+      margin: 0;
+      font-size: 1.32cqw;
+      line-height: 1.5;
+      opacity: 0.82;
+    }
+
+    .s-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5cqw;
+      font-family: var(--font-cond);
+      font-size: 1.05cqw;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.58;
+      padding-top: 1.1cqw;
+      border-top: 1px solid rgba(244, 241, 234, 0.14);
+    }
+
+    .slide--ivory .s-footer,
+    .slide--ivory-bright .s-footer { border-top-color: rgba(23, 23, 23, 0.12); }
+
+    /* Contenedores de imagen editables */
+    .bg-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .bg-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(15, 15, 15, 0.24), rgba(15, 15, 15, 0.88) 85%),
+        linear-gradient(180deg, rgba(15, 15, 15, 0.52), rgba(15, 15, 15, 0.88));
+    }
+
+    .img-is-hidden {
+      opacity: 0 !important;
+    }
+
+    /* Botón flotante para editar imágenes (solo en modo edición) */
+    .img-edit-btn {
+      display: none;
+      position: absolute;
+      top: 1.2cqw;
+      right: 1.2cqw;
+      z-index: 15;
+      padding: 0.55cqw 1.05cqw;
+      border-radius: 999px;
+      border: 1px solid rgba(215, 197, 165, 0.65);
+      background: rgba(15, 15, 15, 0.88);
+      color: var(--sand);
+      font-family: var(--font-sans);
+      font-size: 1.02cqw;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 160ms ease, background 160ms ease, color 160ms ease;
+    }
+
+    .img-edit-btn:hover {
+      background: var(--sand);
+      color: var(--charcoal);
+      transform: scale(1.03);
+    }
+
+    .img-edit-btn--cover {
+      top: auto;
+      bottom: 4.8cqw;
+      right: 5.5cqw;
+    }
+
+    body.is-editing .img-edit-btn { display: inline-flex; align-items: center; gap: 0.45cqw; }
+
+    body.is-editing img[data-editable-img]:not(.bg-photo) {
+      cursor: pointer;
+      outline: 2px dashed rgba(215, 197, 165, 0.72);
+      outline-offset: -3px;
+    }
+
+    /* Slide 01 · Portada */
+    .cover-center { text-align: center; margin: auto; }
+    .cover-wordmark {
+      margin: 1cqw 0 0;
+      font-weight: 800;
+      font-size: 7.4cqw;
+      line-height: 0.88;
+      letter-spacing: -0.055em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .cover-wordmark span {
+      display: block;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 400;
+      font-size: 5.2cqw;
+      text-transform: none;
+      letter-spacing: -0.015em;
+      color: var(--sand);
+      margin-top: 0.35cqw;
+    }
+
+    /* Slide 02 · Hook */
+    .hook-body {
+      margin: auto 0;
+      display: grid;
+      grid-template-columns: 1.24fr 0.76fr;
+      gap: 4.2cqw;
+      align-items: end;
+    }
+
+    .hook-stat-box {
+      padding: 2.1cqw;
+      border-radius: 1.3cqw;
+      background: rgba(244, 241, 234, 0.06);
+      border: 1px solid rgba(215, 197, 165, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 1.15cqw;
+    }
+
+    .hook-contrast {
+      display: flex;
+      flex-direction: column;
+      gap: 0.32cqw;
+      padding-bottom: 0.95cqw;
+      border-bottom: 1px solid rgba(244, 241, 234, 0.14);
+    }
+
+    .hook-contrast:last-child { border-bottom: 0; padding-bottom: 0; }
+    .hook-contrast span {
+      font-family: var(--font-cond);
+      font-size: 1.08cqw;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--sand);
+    }
+    .hook-contrast strong { font-size: 1.42cqw; font-weight: 600; line-height: 1.3; }
+
+    /* Slide 03 · Perfil del consumidor */
+    .method-pills {
+      display: flex;
+      gap: 0.65cqw;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .m-pill {
+      padding: 0.42cqw 0.95cqw;
+      border-radius: 999px;
+      background: rgba(84, 36, 44, 0.1);
+      color: var(--burgundy);
+      font-family: var(--font-cond);
+      font-size: 1.02cqw;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5cqw;
+      margin: auto 0;
+    }
+
+    .p-card {
+      padding: 1.9cqw 1.7cqw;
+      border-radius: 1.2cqw;
+      background: var(--ivory-bright);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75cqw;
+    }
+
+    .p-card__num {
+      font-family: var(--font-cond);
+      font-size: 2.5cqw;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--burgundy);
+    }
+
+    .p-card h3 {
+      margin: 0;
+      font-size: 1.45cqw;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+
+    .p-card p {
+      margin: 0;
+      font-size: 1.12cqw;
+      color: rgba(23, 23, 23, 0.68);
+      line-height: 1.44;
+    }
+
+    /* Split genérico reutilizable (Slides 04, 07, 09, 12) */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 0.84fr 1.16fr;
+      width: 100%;
+      height: 100%;
+    }
+
+    .split-layout--reverse {
+      grid-template-columns: 1.16fr 0.84fr;
+    }
+
+    .split-media {
+      position: relative;
+      overflow: hidden;
+      background: #141414;
+    }
+
+    .split-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .split-caption {
+      position: absolute;
+      bottom: 2cqw;
+      left: 2cqw;
+      right: 2cqw;
+      padding: 1cqw 1.25cqw;
+      border-radius: 0.9cqw;
+      background: rgba(15, 15, 15, 0.8);
+      backdrop-filter: blur(8px);
+      font-size: 1.05cqw;
+      color: var(--ivory-bright);
+      line-height: 1.38;
+    }
+
+    .split-caption span {
+      display: block;
+      font-family: var(--font-cond);
+      font-size: 0.96cqw;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sand);
+      margin-bottom: 0.2cqw;
+    }
+
+    .split-content {
+      padding: 4.3cqw 4.8cqw;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Slide 04 · Buyer Persona & Mapa de Empatía */
+    .empathy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.15cqw;
+      margin: 1.4cqw 0;
+    }
+
+    .emp-card {
+      padding: 1.35cqw 1.45cqw;
+      border-radius: 1cqw;
+      background: rgba(244, 241, 234, 0.06);
+      border: 1px solid rgba(244, 241, 234, 0.12);
+    }
+
+    .emp-card span {
+      display: block;
+      font-family: var(--font-cond);
+      font-size: 1cqw;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--sand);
+      margin-bottom: 0.3cqw;
+    }
+
+    .emp-card strong {
+      display: block;
+      font-size: 1.24cqw;
+      margin-bottom: 0.25cqw;
+    }
+
+    .emp-card p {
+      margin: 0;
+      font-size: 1.03cqw;
+      color: rgba(244, 241, 234, 0.74);
+      line-height: 1.4;
+    }
+
+    /* Slide 05 · Insights, problema y oportunidad */
+    .insights-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2.4cqw;
+      margin: auto 0;
+      align-items: stretch;
+    }
+
+    .insight-rows {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.15cqw;
+    }
+
+    .ins-box {
+      padding: 1.45cqw;
+      border-radius: 1.05cqw;
+      background: rgba(244, 241, 234, 0.06);
+      border: 1px solid rgba(244, 241, 234, 0.12);
+    }
+
+    .ins-box span {
+      font-family: var(--font-cond);
+      font-size: 1.02cqw;
+      letter-spacing: 0.16em;
+      color: var(--sand);
+      text-transform: uppercase;
+    }
+
+    .ins-box h4 {
+      margin: 0.35cqw 0 0.3cqw;
+      font-size: 1.34cqw;
+      font-weight: 700;
+      line-height: 1.18;
+    }
+
+    .ins-box p {
+      margin: 0;
+      font-size: 1.05cqw;
+      color: rgba(244, 241, 234, 0.72);
+      line-height: 1.4;
+    }
+
+    .opportunity-panel {
+      padding: 2.1cqw;
+      border-radius: 1.15cqw;
+      background: var(--burgundy);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.3cqw;
+    }
+
+    .opp-divider { height: 1px; background: rgba(215, 197, 165, 0.25); }
+
+    .opp-question {
+      margin: 0.45cqw 0 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 2.28cqw;
+      line-height: 1.14;
+      color: var(--sand);
+    }
+
+    /* Slide 06 · Ideación y selección */
+    .ideation-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2cqw;
+      margin: auto 0;
+    }
+
+    .compare-box {
+      padding: 1.95cqw;
+      border-radius: 1.15cqw;
+      background: var(--ivory-bright);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85cqw;
+    }
+
+    .compare-box--selected {
+      background: var(--charcoal);
+      color: var(--ivory-bright);
+    }
+
+    .compare-box h3 {
+      margin: 0;
+      font-size: 1.72cqw;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .compare-list {
+      margin: 0;
+      padding-left: 1.35cqw;
+      font-size: 1.14cqw;
+      line-height: 1.52;
+      opacity: 0.86;
+    }
+
+    .bench-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1cqw;
+    }
+
+    .bench-chip {
+      padding: 0.9cqw 1.15cqw;
+      border-radius: 0.85cqw;
+      background: rgba(23, 23, 23, 0.06);
+      font-size: 1.04cqw;
+    }
+
+    .bench-chip strong { display: block; font-size: 1.18cqw; color: var(--burgundy); }
+
+    /* Slide 07 · Solución y propuesta de valor */
+    .value-items {
+      display: flex;
+      flex-direction: column;
+      gap: 1.18cqw;
+      margin: 1.4cqw 0;
+    }
+
+    .val-item {
+      padding-left: 1.25cqw;
+      border-left: 2px solid var(--sand);
+    }
+
+    .val-item strong { display: block; font-size: 1.3cqw; margin-bottom: 0.18cqw; }
+    .val-item p { margin: 0; font-size: 1.08cqw; color: rgba(244, 241, 234, 0.76); line-height: 1.4; }
+
+    /* Slide 08 · Catálogo visual de ediciones temáticas (4 fotos editables) */
+    .editions-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.35cqw;
+      margin: auto 0;
+    }
+
+    .ed-card {
+      border-radius: 1.1cqw;
+      overflow: hidden;
+      background: rgba(244, 241, 234, 0.06);
+      border: 1px solid rgba(244, 241, 234, 0.12);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ed-card__media {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #141414;
+    }
+
+    .ed-card__media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ed-card__body {
+      padding: 1.15cqw 1.2cqw 1.3cqw;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35cqw;
+    }
+
+    .ed-card__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-cond);
+      font-size: 0.96cqw;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sand);
+    }
+
+    .ed-card h3 {
+      margin: 0;
+      font-size: 1.32cqw;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .ed-card p {
+      margin: 0;
+      font-size: 0.98cqw;
+      color: rgba(244, 241, 234, 0.72);
+      line-height: 1.38;
+    }
+
+    /* Slide 09 · Menú por actos */
+    .menu-acts {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9cqw;
+      margin: 1.2cqw 0;
+    }
+
+    .act-row {
+      display: grid;
+      grid-template-columns: 6.2cqw 1fr;
+      gap: 1.1cqw;
+      align-items: start;
+      padding: 0.95cqw 1.2cqw;
+      border-radius: 0.95cqw;
+      background: var(--ivory-bright);
+    }
+
+    .act-tag {
+      font-family: var(--font-cond);
+      font-size: 1.12cqw;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--burgundy);
+      padding-top: 0.15cqw;
+    }
+
+    .act-row strong { display: block; font-size: 1.24cqw; margin-bottom: 0.15cqw; }
+    .act-row p { margin: 0; font-size: 1.02cqw; color: rgba(23, 23, 23, 0.68); line-height: 1.36; }
+
+    /* Slide 10 · Prototipo web interactivo */
+    .proto-layout {
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 2.8cqw;
+      align-items: center;
+      margin: auto 0;
+    }
+
+    .browser-mock {
+      border-radius: 1.15cqw;
+      overflow: hidden;
+      background: #171717;
+      border: 1px solid rgba(23, 23, 23, 0.18);
+      box-shadow: 0 20px 44px rgba(23, 23, 23, 0.18);
+    }
+
+    .browser-bar {
+      padding: 0.8cqw 1.15cqw;
+      background: #1F1E1D;
+      display: flex;
+      align-items: center;
+      gap: 0.8cqw;
+    }
+
+    .browser-dots { display: flex; gap: 0.38cqw; }
+    .browser-dots i { width: 0.62cqw; height: 0.62cqw; border-radius: 50%; background: rgba(244, 241, 234, 0.25); display: block; }
+    .browser-url {
+      flex: 1;
+      padding: 0.28cqw 0.85cqw;
+      border-radius: 999px;
+      background: rgba(244, 241, 234, 0.08);
+      font-family: var(--font-cond);
+      font-size: 0.98cqw;
+      letter-spacing: 0.08em;
+      color: var(--sand);
+    }
+
+    .browser-screen {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: #141414;
+    }
+
+    .browser-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .browser-screen__overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(15, 15, 15, 0.25), rgba(15, 15, 15, 0.82));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2cqw;
+      color: #fff;
+    }
+
+    .browser-screen__overlay strong,
+    .browser-screen__overlay em { pointer-events: auto; }
+    .browser-screen__overlay strong { font-size: 2.7cqw; font-weight: 800; letter-spacing: -0.04em; line-height: 0.9; }
+    .browser-screen__overlay em { font-family: var(--font-serif); font-size: 2.15cqw; color: var(--sand); display: block; }
+
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 1.05cqw;
+    }
+
+    .flow-step {
+      display: grid;
+      grid-template-columns: 3cqw 1fr;
+      gap: 0.95cqw;
+      align-items: start;
+      padding: 1cqw 1.2cqw;
+      border-radius: 0.95cqw;
+      background: var(--ivory-bright);
+    }
+
+    .flow-step__n {
+      font-family: var(--font-cond);
+      font-size: 1.75cqw;
+      font-weight: 600;
+      color: var(--burgundy);
+      line-height: 1;
+    }
+
+    .flow-step strong { display: block; font-size: 1.2cqw; margin-bottom: 0.12cqw; }
+    .flow-step p { margin: 0; font-size: 1.02cqw; color: rgba(23, 23, 23, 0.68); line-height: 1.38; }
+
+    /* Slide 11 · Validación y hallazgos */
+    .validation-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.2cqw;
+      margin: auto 0;
+    }
+
+    .stage-box {
+      padding: 2.05cqw;
+      border-radius: 1.15cqw;
+      background: rgba(244, 241, 234, 0.06);
+      border: 1px solid rgba(244, 241, 234, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9cqw;
+    }
+
+    .stage-box--accent {
+      background: rgba(84, 36, 44, 0.36);
+      border-color: rgba(215, 197, 165, 0.3);
+    }
+
+    .metrics-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.05cqw;
+    }
+
+    .metric-pill {
+      padding: 1.05cqw 1.15cqw;
+      border-radius: 0.95cqw;
+      background: rgba(244, 241, 234, 0.07);
+      border: 1px solid rgba(244, 241, 234, 0.12);
+    }
+
+    .metric-pill span {
+      display: block;
+      font-family: var(--font-cond);
+      font-size: 0.98cqw;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sand);
+    }
+
+    .metric-pill strong { font-size: 1.14cqw; display: block; margin-top: 0.28cqw; }
+
+    /* Slide 12 · Modelo de negocio y viabilidad (2x2 claro) */
+    .biz-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.15cqw;
+      margin: 1.3cqw 0;
+    }
+
+    .biz-card {
+      padding: 1.35cqw 1.45cqw;
+      border-radius: 1cqw;
+      background: var(--ivory-bright);
+    }
+
+    .biz-card span {
+      display: block;
+      font-family: var(--font-cond);
+      font-size: 0.98cqw;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--burgundy);
+      margin-bottom: 0.25cqw;
+    }
+
+    .biz-card strong { display: block; font-size: 1.24cqw; margin-bottom: 0.25cqw; }
+    .biz-card p { margin: 0; font-size: 1.02cqw; color: rgba(23, 23, 23, 0.7); line-height: 1.38; }
+
+    /* Slide 13 · Big Idea y Marketing */
+    .big-idea-banner {
+      padding: 2cqw 2.4cqw;
+      border-radius: 1.2cqw;
+      background: rgba(15, 15, 15, 0.34);
+      border: 1px solid rgba(215, 197, 165, 0.28);
+      margin: 1.2cqw 0;
+    }
+
+    .big-idea-banner p {
+      margin: 0.4cqw 0 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 2.75cqw;
+      line-height: 1.12;
+      color: var(--sand);
+    }
+
+    .mkt-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.2cqw;
+    }
+
+    .mkt-card {
+      padding: 1.4cqw;
+      border-radius: 1.05cqw;
+      background: rgba(244, 241, 234, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 0.42cqw;
+    }
+
+    .mkt-card span {
+      font-family: var(--font-cond);
+      font-size: 1cqw;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--sand);
+    }
+
+    .mkt-card h4 { margin: 0; font-size: 1.28cqw; font-weight: 700; }
+    .mkt-card p { margin: 0; font-size: 1.02cqw; opacity: 0.82; line-height: 1.4; }
+
+    /* Slide 14 · Roadmap / Hoja de ruta */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.4cqw;
+      margin: auto 0;
+    }
+
+    .rm-step {
+      padding: 1.8cqw 1.6cqw;
+      border-radius: 1.15cqw;
+      background: rgba(244, 241, 234, 0.06);
+      border: 1px solid rgba(244, 241, 234, 0.12);
+      border-top: 3px solid var(--sand);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65cqw;
+    }
+
+    .rm-step--burgundy {
+      background: rgba(84, 36, 44, 0.34);
+      border-top-color: var(--burgundy-bright);
+    }
+
+    .rm-step__phase {
+      font-family: var(--font-cond);
+      font-size: 1.05cqw;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--sand);
+    }
+
+    .rm-step h3 { margin: 0; font-size: 1.45cqw; font-weight: 700; line-height: 1.16; }
+    .rm-step p { margin: 0; font-size: 1.06cqw; color: rgba(244, 241, 234, 0.76); line-height: 1.42; }
+
+    .rm-note {
+      padding: 1.1cqw 1.5cqw;
+      border-radius: 0.95cqw;
+      background: rgba(215, 197, 165, 0.1);
+      border: 1px solid rgba(215, 197, 165, 0.22);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2cqw;
+      font-size: 1.12cqw;
+    }
+
+    /* Slide 15 · Referencias y cierre */
+    .refs-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 3.2cqw;
+      margin: auto 0;
+      align-items: start;
+    }
+
+    .refs-list {
+      margin: 0.9cqw 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.78cqw;
+      font-size: 1.1cqw;
+      color: rgba(244, 241, 234, 0.8);
+    }
+
+    .refs-list li {
+      padding-bottom: 0.65cqw;
+      border-bottom: 1px solid rgba(244, 241, 234, 0.12);
+    }
+
+    .refs-list strong { color: var(--sand); }
+
+    .final-quote-box {
+      padding: 2.2cqw;
+      border-radius: 1.2cqw;
+      background: rgba(84, 36, 44, 0.42);
+      border: 1px solid rgba(215, 197, 165, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 1.1cqw;
+    }
+
+    .final-quote {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 2.45cqw;
+      line-height: 1.14;
+      color: var(--sand);
+    }
+
+    /* Slide 16 · Plantilla extra editable (Galería / Equipo / Preguntas) */
+    .extra-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 2.8cqw;
+      margin: auto 0;
+      align-items: stretch;
+    }
+
+    .duo-photos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2cqw;
+    }
+
+    .duo-photo-box {
+      position: relative;
+      border-radius: 1.1cqw;
+      overflow: hidden;
+      aspect-ratio: 3 / 4;
+      background: #141414;
+    }
+
+    .duo-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .duo-photo-label {
+      position: absolute;
+      bottom: 1.1cqw;
+      left: 1.1cqw;
+      right: 1.1cqw;
+      padding: 0.65cqw 0.9cqw;
+      border-radius: 0.7cqw;
+      background: rgba(15, 15, 15, 0.78);
+      backdrop-filter: blur(8px);
+      font-size: 0.98cqw;
+      color: var(--ivory-bright);
+    }
+
+    .extra-panel {
+      padding: 2.2cqw;
+      border-radius: 1.2cqw;
+      background: rgba(244, 241, 234, 0.06);
+      border: 1px solid rgba(244, 241, 234, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.2cqw;
+    }
+
+    .team-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85cqw;
+    }
+
+    .team-row {
+      padding: 0.85cqw 1.1cqw;
+      border-radius: 0.85cqw;
+      background: rgba(244, 241, 234, 0.05);
+      border-left: 2px solid var(--sand);
+    }
+
+    .team-row strong { display: block; font-size: 1.22cqw; }
+    .team-row span { font-size: 1.02cqw; color: rgba(244, 241, 234, 0.72); }
+
+    /* Edición en vivo (textos claros y oscuros) */
+    body.is-editing [contenteditable="true"] {
+      outline: 1.5px dashed rgba(215, 197, 165, 0.68);
+      outline-offset: 3px;
+      border-radius: 4px;
+      cursor: text;
+    }
+
+    body.is-editing .slide--ivory [contenteditable="true"],
+    body.is-editing .slide--ivory-bright [contenteditable="true"] {
+      outline-color: rgba(84, 36, 44, 0.52);
+    }
+
+    body.is-editing .compare-box--selected [contenteditable="true"],
+    body.is-editing .browser-mock [contenteditable="true"],
+    body.is-editing .split-caption [contenteditable="true"] {
+      outline-color: rgba(215, 197, 165, 0.72);
+    }
+
+    body.is-editing [contenteditable="true"]:focus {
+      outline-style: solid;
+      background: rgba(215, 197, 165, 0.12);
+    }
+
+    /* Controles modo presentación */
+    .present-controls {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 15, 15, 0.88);
+      border: 1px solid rgba(244, 241, 234, 0.16);
+      backdrop-filter: blur(12px);
+    }
+
+    body.mode-present .present-controls { display: flex; }
+
+    .present-counter {
+      font-family: var(--font-cond);
+      font-size: 14px;
+      letter-spacing: 0.16em;
+      min-width: 68px;
+      text-align: center;
+      color: var(--sand);
+    }
+
+    /* Modal editor de imágenes */
+    .img-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .img-modal-backdrop.is-open { display: flex; }
+
+    .img-modal {
+      width: min(100%, 640px);
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      background: #171717;
+      border: 1px solid rgba(215, 197, 165, 0.28);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+      padding: 22px 24px;
+      color: var(--ivory-bright);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .img-modal__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .img-modal__head h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .img-modal__close {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 241, 234, 0.2);
+      background: transparent;
+      color: var(--ivory-bright);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .img-modal__section-label {
+      display: block;
+      font-family: var(--font-cond);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--sand);
+      margin-bottom: 8px;
+    }
+
+    .img-modal__row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .img-modal__input {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(244, 241, 234, 0.2);
+      background: #0F0F0F;
+      color: var(--ivory-bright);
+      font-family: var(--font-sans);
+      font-size: 13px;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .gallery-thumb {
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0F0F0F;
+      cursor: pointer;
+      aspect-ratio: 4 / 3;
+      position: relative;
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+
+    .gallery-thumb:hover { border-color: var(--sand); transform: translateY(-1px); }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-thumb span {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 3px 5px;
+      background: rgba(15, 15, 15, 0.78);
+      font-size: 10px;
+      color: var(--ivory-bright);
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Indicador de sincronización colaborativa */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(244, 241, 234, 0.08);
+      border: 1px solid rgba(244, 241, 234, 0.14);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ivory);
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6CD48B;
+      flex-shrink: 0;
+    }
+
+    .sync-pill.is-saving .sync-dot { background: var(--sand); }
+    .sync-pill.is-offline .sync-dot { background: #E28585; }
+
+    .team-error {
+      margin: 0;
+      font-size: 12.5px;
+      color: #F49B9B;
+      display: none;
+    }
+
+    .team-error.is-visible { display: block; }
+
+    /* Exportación PDF 16:9 exacta para subir a Canva */
+    @page { size: 13.333in 7.5in; margin: 0; }
+
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body, html { background: #fff !important; }
+      .toolbar, .edit-banner, .present-controls, .slide-meta, .img-edit-btn, .img-modal-backdrop { display: none !important; }
+      .deck-viewport { display: block !important; padding: 0 !important; gap: 0 !important; }
+      .slide-wrap {
+        display: block !important;
+        width: 13.333in !important;
+        height: 7.5in !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide-wrap:last-child { page-break-after: auto; break-after: auto; }
+      .slide {
+        width: 13.333in !important;
+        height: 7.5in !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+    }
+
+    @media (max-width: 900px) {
+      body.mode-grid .deck-viewport { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar__brand">
+      <strong>AROCENA</strong>
+      <em>a la mesa</em>
+      <span class="toolbar__pill">16 Plantillas</span>
+      <span class="sync-pill" id="sync-pill" title="Sincronizado en tiempo real con Supabase">
+        <span class="sync-dot"></span>
+        <span id="sync-text">Conectando…</span>
+      </span>
+    </div>
+
+    <div class="toolbar__actions">
+      <button type="button" class="t-btn is-active" data-mode="scroll">Vista completa</button>
+      <button type="button" class="t-btn" data-mode="grid">Cuadrícula</button>
+      <button type="button" class="t-btn" data-mode="present">Presentar</button>
+      <button type="button" class="t-btn" id="toggle-edit">Editar en equipo</button>
+      <button type="button" class="t-btn" id="share-team">Compartir link</button>
+      <button type="button" class="t-btn t-btn--ghost" id="reset-edits" title="Volver al contenido original">Restaurar</button>
+      <button type="button" class="t-btn t-btn--primary" id="export-pdf">Exportar PDF</button>
+    </div>
+  </header>
+
+  <div class="edit-banner" id="edit-banner">
+    Modo edición colaborativa activo (<strong id="editor-badge">Equipo</strong>): haz clic en <strong>cualquier texto</strong> para escribir o en <strong>«Cambiar foto»</strong> para subir o cambiar una imagen. Todo se guarda en la nube para todo tu equipo.
+  </div>
+
+  <main class="deck-viewport" id="deck">
+
+    <!-- ===================================================================
+         SLIDE 01 · PORTADA (CON FOTO EDITABLE)
+         =================================================================== -->
+    <div class="slide-wrap is-current" data-slide="1">
+      <div class="slide-meta">
+        <span>01 · Portada</span>
+        <span>Foto de fondo editable + título principal</span>
+      </div>
+      <section class="slide slide--obsidian">
+        <img class="bg-photo" data-editable-img data-img-id="s01-bg" src="https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-contemporaneo.jpg" alt="Platillo de autor" />
+        <div class="bg-scrim"></div>
+        <button type="button" class="img-edit-btn img-edit-btn--cover" data-img-trigger="s01-bg">✎ Cambiar foto de portada</button>
+        <div class="slide-inner">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="s-kicker"><span class="s-dot"></span><span data-editable>Propuesta de innovación cultural · Museo Arocena</span></span>
+            <span class="s-kicker" data-editable>Comarca Lagunera</span>
+          </div>
+
+          <div class="cover-center">
+            <h1 class="cover-wordmark" data-editable>
+              AROCENA<span>a la mesa</span>
+            </h1>
+            <p class="s-p" style="max-width:44ch; margin:1.4cqw auto 0; opacity:0.9;" data-editable>
+              Experiencias gastronómicas temáticas que conectan el arte, la cultura y la convivencia dentro del museo.
+            </p>
+          </div>
+
+          <div class="s-footer">
+            <span data-editable>El arte también se saborea</span>
+            <span data-editable>01 / 16</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 02 · 1. INTRODUCCIÓN — HOOK
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="2">
+      <div class="slide-meta">
+        <span>02 · Punto 1: Introducción – Hook</span>
+        <span>Pregunta de apertura + contraste de comportamiento</span>
+      </div>
+      <section class="slide slide--dark">
+        <div class="slide-inner">
+          <span class="s-kicker"><span class="s-dot"></span><span data-editable>1 · Introducción — Hook</span></span>
+
+          <div class="hook-body">
+            <div>
+              <h2 class="s-h1" style="font-size:4.3cqw;" data-editable>
+                ¿Cuándo fue la última vez que fueron a un museo de su ciudad solo para <em>pasar un buen rato</em>?
+              </h2>
+              <p class="s-p" style="margin-top:1.5cqw; max-width:46ch;" data-editable>
+                El Museo Arocena es uno de los mayores referentes culturales de La Laguna, pero hoy enfrenta un reto clave: ser parte de los planes cotidianos de las nuevas generaciones.
+              </p>
+            </div>
+
+            <div class="hook-stat-box">
+              <div class="hook-contrast">
+                <span data-editable>Cuando viajamos</span>
+                <strong data-editable>Visitar un museo está entre los primeros planes del viaje.</strong>
+              </div>
+              <div class="hook-contrast">
+                <span data-editable>En nuestra propia ciudad</span>
+                <strong data-editable>Elegimos salir a cenar, ir por un café o conocer un lugar nuevo.</strong>
+              </div>
+              <div class="hook-contrast">
+                <span data-editable>La pregunta clave</span>
+                <strong style="color:var(--sand);" data-editable>¿Por qué no hacer que el Museo Arocena forme parte de esos planes?</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="s-footer">
+            <span data-editable>Hook de apertura · Contexto del reto</span>
+            <span data-editable>02 / 16</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 03 · 2. PERFIL DEL CONSUMIDOR
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="3">
+      <div class="slide-meta">
+        <span>03 · Punto 2: Perfil del consumidor</span>
+        <span>Basado en entrevistas, focus groups, netnografía y mapas de empatía</span>
+      </div>
+      <section class="slide slide--ivory">
+        <div class="slide-inner">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:2cqw;">
+            <div>
+              <span class="s-kicker"><span class="s-dot"></span><span data-editable>2 · Perfil del consumidor</span></span>
+              <h2 class="s-h2" data-editable>Qué busca el público en su <em>tiempo libre</em></h2>
+            </div>
+            <div class="method-pills">
+              <span class="m-pill" data-editable>Entrevistas</span>
+              <span class="m-pill" data-editable>Focus groups</span>
+              <span class="m-pill" data-editable>Netnografía</span>
+              <span class="m-pill" data-editable>Mapas de empatía</span>
+            </div>
+          </div>
+
+          <div class="profile-grid">
+            <article class="p-card">
+              <span class="p-card__num" data-editable>01</span>
+              <h3 data-editable>Salir de la rutina</h3>
+              <p data-editable>Busca relajarse y vivir una experiencia agradable, no necesariamente una actividad académica.</p>
+            </article>
+            <article class="p-card">
+              <span class="p-card__num" data-editable>02</span>
+              <h3 data-editable>Planes para compartir</h3>
+              <p data-editable>Prefiere experiencias sociales para disfrutar con amigos, pareja o familia.</p>
+            </article>
+            <article class="p-card">
+              <span class="p-card__num" data-editable>03</span>
+              <h3 data-editable>Novedad constante</h3>
+              <p data-editable>Necesita motivos frescos para volver a un lugar de su propia ciudad que siente que “ya conoce”.</p>
+            </article>
+            <article class="p-card">
+              <span class="p-card__num" data-editable>04</span>
+              <h3 data-editable>Descubrimiento digital</h3>
+              <p data-editable>Elige sus planes de fin de semana a partir de lo que le llama la atención en redes sociales.</p>
+            </article>
+          </div>
+
+          <div class="s-footer">
+            <span data-editable>Conclusión del perfil: experiencias que valgan su tiempo, fáciles de disfrutar y repetir</span>
+            <span data-editable>03 / 16</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 04 · 2B. BUYER PERSONA Y MAPA DE EMPATÍA (NUEVA CON IMAGEN)
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="4">
+      <div class="slide-meta">
+        <span>04 · Plantilla 2B: Buyer Persona y mapa de empatía</span>
+        <span>Split con foto editable + 4 cuadrantes del consumidor</span>
+      </div>
+      <section class="slide slide--obsidian">
+        <div class="split-layout">
+          <div class="split-media">
+            <img data-editable-img data-img-id="s04-persona" src="https://arocena-a-la-mesa-three.vercel.app/assets/images/hero-dinner.jpg" alt="Ambiente nocturno de cena cultural" />
+            <button type="button" class="img-edit-btn" data-img-trigger="s04-persona">✎ Cambiar foto</button>
+            <div class="split-caption">
+              <span data-editable>Perfil representativo · Comarca Lagunera</span>
+              <div data-editable>Jóvenes adultos (22–38 años), parejas y grupos de amigos que valoran experiencias memorables.</div>
+            </div>
+          </div>
+
+          <div class="split-content">
+            <div>
+              <span class="s-kicker"><span class="s-dot"></span><span data-editable>2 · Mapa de empatía</span></span>
+              <h2 class="s-h2" data-editable>Así decide su <em>plan</em> de viernes por la noche</h2>
+
+              <div class="empathy-grid">
+                <div class="emp-card">
+                  <span data-editable>Qué busca</span>
+                  <strong data-editable>Planes diferentes y estéticos</strong>
+                  <p data-editable>Lugares con buena comida, ambiente cuidado y algo interesante que contar o compartir.</p>
+                </div>
+                <div class="emp-card">
+                  <span data-editable>Qué lo frena</span>
+                  <strong data-editable>Percibir el museo como “estático”</strong>
+                  <p data-editable>Cree que si ya lo visitó una vez en la escuela o hace años, no hay nada nuevo.</p>
+                </div>
+                <div class="emp-card">
+                  <span data-editable>Qué lo motiva</span>
+                  <strong data-editable>Ediciones limitadas y novedad</strong>
+                  <p data-editable>Eventos temporales con chefs invitados y temáticas distintas que generan curiosidad.</p>
+                </div>
+                <div class="emp-card">
+                  <span data-editable>Dónde descubre</span>
+                  <strong data-editable>Instagram, Reels y recomendación</strong>
+                  <p data-editable>Guarda videos cortos de experiencias locales y los envía por mensaje a sus amigos.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="s-footer">
+              <span data-editable>Síntesis de entrevistas y mapas de empatía</span>
+              <span data-editable>04 / 16</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 05 · 3. INSIGHTS, PROBLEMA Y OPORTUNIDAD
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="5">
+      <div class="slide-meta">
+        <span>05 · Punto 3: Insights, problema y oportunidad</span>
+        <span>Hallazgos de campo → replanteamiento del reto</span>
+      </div>
+      <section class="slide slide--dark">
+        <div class="slide-inner">
+          <div>
+            <span class="s-kicker"><span class="s-dot"></span><span data-editable>3 · Insights, problema y oportunidad</span></span>
+            <h2 class="s-h2" data-editable>Conocer el museo no significa saber <em>qué pasa dentro</em></h2>
+          </div>
+
+          <div class="insights-layout">
+            <div class="insight-rows">
+              <div class="ins-box">
+                <span data-editable>Insight 01</span>
+                <h4 data-editable>Convivencia antes que clase</h4>
+                <p data-editable>Sí interesa la cultura, pero cuando se presenta de forma dinámica, social y entretenida.</p>
+              </div>
+              <div class="ins-box">
+                <span data-editable>Insight 02</span>
+                <h4 data-editable>Sensación de “ya lo visité”</h4>
+                <p data-editable>Sin experiencias rotativas visibles, el público local no percibe razones para regresar.</p>
+              </div>
+              <div class="ins-box">
+                <span data-editable>Insight 03</span>
+                <h4 data-editable>Fricción en la experiencia</h4>
+                <p data-editable>Algunos perciben los museos como serios, saturados de texto o con recorridos confusos.</p>
+              </div>
+              <div class="ins-box">
+                <span data-editable>Insight 04</span>
+                <h4 data-editable>Brecha de visibilidad</h4>
+                <p data-editable>Reconocen el edificio y su nombre, pero desconocen sus exposiciones y actividades actuales.</p>
+              </div>
+            </div>
+
+            <aside class="opportunity-panel">
+              <div>
+                <span class="s-kicker" data-editable>El problema</span>
+                <p class="s-p" style="margin-top:0.55cqw; opacity:0.92;" data-editable>
+                  Desconexión entre el alto valor cultural del Museo Arocena y lo que las personas buscan para disfrutar su tiempo libre en La Laguna.
+                </p>
+              </div>
+              <div class="opp-divider"></div>
+              <div>
+                <span class="s-kicker" data-editable>La oportunidad</span>
+                <p class="opp-question" data-editable>
+                  ¿Cómo convertir al Museo Arocena en un lugar al que las personas realmente tengan ganas de ir?
+                </p>
+              </div>
+            </aside>
+          </div>
+
+          <div class="s-footer">
+            <span data-editable>De ser un espacio solo educativo a un punto de encuentro cultural y social</span>
+            <span data-editable>05 / 16</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 06 · 4. IDEACIÓN Y SELECCIÓN DE LA SOLUCIÓN
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="6">
+      <div class="slide-meta">
+        <span>06 · Punto 4: Ideación y selección de la solución</span>
+        <span>Por qué cenas temáticas piloto + referentes internacionales y nacionales</span>
+      </div>
+      <section class="slide slide--ivory">
+        <div class="slide-inner">
+          <div>
+            <span class="s-kicker"><span class="s-dot"></span><span data-editable>4 · Ideación y selección de la solución</span></span>
+            <h2 class="s-h2" data-editable>Usar la gastronomía como puerta al <em>arte</em>, sin riesgo inicial</h2>
+          </div>
+
+          <div class="ideation-grid">
+            <div class="compare-box">
+              <span class="s-kicker" data-editable>Alternativa descartada para el inicio</span>
+              <h3 data-editable>Abrir un restaurante permanente desde el día 1</h3>
+              <ul class="compare-list" data-editable>
+                <li>Inversión alta en obra, equipamiento y operación fija.</li>
+                <li>Menú estático con menor novedad para impulsar visitas repetidas.</li>
+                <li>Riesgo financiero antes de comprobar la demanda real local.</li>
+              </ul>
+            </div>
+
+            <div class="compare-box compare-box--selected">
+              <span class="s-kicker" style="color:var(--sand);" data-editable>Solución seleccionada</span>
+              <h3 data-editable>Arocena a la mesa · Cenas temáticas por ediciones</h3>
+              <ul class="compare-list" data-editable>
+                <li>Inicia con cenas piloto de cupo limitado en espacios autorizados.</li>
+                <li>Cada edición renueva temática, chef invitado de La Laguna y menú.</li>
+                <li>Combina convivencia, sorpresa y aprendizaje natural a través de los sentidos.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div>
+            <span class="s-kicker" style="margin-bottom:0.65cqw;" data-editable>Referentes globales y en México que inspiran el concepto</span>
+            <div class="bench-row">
+              <div class="bench-chip" data-editable><strong>RIJKS</strong>Rijksmuseum · Ámsterdam</div>
+              <div class="bench-chip" data-editable><strong>The Modern</strong>MoMA · Nueva York</div>
+              <div class="bench-chip" data-editable><strong>Sublimotion</strong>Gastronomía inmersiva · Ibiza</div>
+              <div class="bench-chip" data-editable><strong>Nube Siete</strong>MUAC · Ciudad de México</div>
+            </div>
+          </div>
+
+          <div class="s-footer">
+            <span data-editable>Adaptado a la identidad del Museo Arocena y al talento culinario de La Laguna</span>
+            <span data-editable>06 / 16</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 07 · 5A. SOLUCIÓN Y PROPUESTA DE VALOR (CON FOTO EDITABLE)
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="7">
+      <div class="slide-meta">
+        <span>07 · Punto 5 (Parte A): Solución y propuesta de valor</span>
+        <span>Ejemplo del guion: cena del viernes inspirada en el Renacimiento</span>
+      </div>
+      <section class="slide slide--obsidian">
+        <div class="split-layout">
+          <div class="split-media">
+            <img data-editable-img data-img-id="s07-renacimiento" src="https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-renacimiento.jpg" alt="Ejemplo de cena temática inspirada en el Renacimiento" />
+            <button type="button" class="img-edit-btn" data-img-trigger="s07-renacimiento">✎ Cambiar foto</button>
+            <div class="split-caption">
+              <span data-editable>Ejemplo en el guion · Viernes por la noche</span>
+              <div data-editable>Cena inspirada en el Renacimiento: luz, música, ambientación y menú por actos.</div>
+            </div>
+          </div>
+
+          <div class="split-content">
+            <div>
+              <span class="s-kicker"><span class="s-dot"></span><span data-editable>5 · Solución y propuesta de valor</span></span>
+              <h2 class="s-h2" data-editable>No es un restaurante: es una <em>exposición</em> en la mesa</h2>
+
+              <div class="value-items">
+                <div class="val-item">
+                  <strong data-editable>Menú por actos con chefs invitados de La Laguna</strong>
+                  <p data-editable>Cada platillo traduce colores, texturas, ingredientes e historias de las obras y exposiciones.</p>
+                </div>
+                <div class="val-item">
+                  <strong data-editable>Aprendizaje natural mientras disfrutas</strong>
+                  <p data-editable>El invitado descubre el arte sin sentirlo como una clase: convive, prueba y participa.</p>
+                </div>
+                <div class="val-item">
+                  <strong data-editable>Siempre un motivo nuevo para volver</strong>
+                  <p data-editable>Cada temporada o exposición temporal trae una nueva temática, nuevo chef y nuevo menú.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="s-footer">
+              <span data-editable>Boletos individuales desde $1,000 MXN · Cupo limitado</span>
+              <span data-editable>07 / 16</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 08 · 5B. CATÁLOGO DE EDICIONES TEMÁTICAS (NUEVA · 4 FOTOS EDITABLES)
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="8">
+      <div class="slide-meta">
+        <span>08 · Plantilla 5B: Catálogo de ediciones temáticas</span>
+        <span>4 tarjetas visuales con fotos y precios editables</span>
+      </div>
+      <section class="slide slide--dark">
+        <div class="slide-inner">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:2cqw;">
+            <div>
+              <span class="s-kicker"><span class="s-dot"></span><span data-editable>5 · Ediciones rotativas</span></span>
+              <h2 class="s-h2" data-editable>Cada temporada, una <em>historia</em> distinta</h2>
+            </div>
+            <span class="s-kicker" data-editable>7 ediciones conceptuales · Desde $1,000 MXN</span>
+          </div>
+
+          <div class="editions-grid">
+            <article class="ed-card">
+              <div class="ed-card__media">
+                <img data-editable-img data-img-id="s08-ed1" src="https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-renacimiento.jpg" alt="Edición Renacimiento" />
+                <button type="button" class="img-edit-btn" data-img-trigger="s08-ed1">✎ Foto</button>
+              </div>
+              <div class="ed-card__body">
+                <div class="ed-card__top"><span data-editable>ED · 01</span><span data-editable>$1,450 MXN</span></div>
+                <h3 data-editable>Renacimiento</h3>
+                <p data-editable>Claroscuro, especias históricas y velada inspirada en los maestros europeos.</p>
+              </div>
+            </article>
+
+            <article class="ed-card">
+              <div class="ed-card__media">
+                <img data-editable-img data-img-id="s08-ed2" src="https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-impresionismo.jpg" alt="Edición Impresionismo" />
+                <button type="button" class="img-edit-btn" data-img-trigger="s08-ed2">✎ Foto</button>
+              </div>
+              <div class="ed-card__body">
+                <div class="ed-card__top"><span data-editable>ED · 02</span><span data-editable>$1,250 MXN</span></div>
+                <h3 data-editable>Impresionismo</h3>
+                <p data-editable>Paletas botánicas, pinceladas cítricas y armonías ligeras de primavera.</p>
+              </div>
+            </article>
+
+            <article class="ed-card">
+              <div class="ed-card__media">
+                <img data-editable-img data-img-id="s08-ed3" src="https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-muertos.jpg" alt="Edición Día de Muertos" />
+                <button type="button" class="img-edit-btn" data-img-trigger="s08-ed3">✎ Foto</button>
+              </div>
+              <div class="ed-card__body">
+                <div class="ed-card__top"><span data-editable>ED · 03</span><span data-editable>$1,150 MXN</span></div>
+                <h3 data-editable>Día de Muertos</h3>
+                <p data-editable>Cempasúchil, cacao, humo y memoria viva en una mesa de otoño.</p>
+              </div>
+            </article>
+
+            <article class="ed-card">
+              <div class="ed-card__media">
+                <img data-editable-img data-img-id="s08-ed4" src="https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-contemporaneo.jpg" alt="Edición Arte Contemporáneo" />
+                <button type="button" class="img-edit-btn" data-img-trigger="s08-ed4">✎ Foto</button>
+              </div>
+              <div class="ed-card__body">
+                <div class="ed-card__top"><span data-editable>ED · 04</span><span data-editable>$1,000 MXN</span></div>
+                <h3 data-editable>Arte Contemporáneo</h3>
+                <p data-editable>Geometría, contraste sensorial y cocina de vanguardia lagunera.</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="s-footer">
+            <span data-editable>También contempla ediciones de Tradición Mexicana, Gala de Invierno y Exposiciones Temporales</span>
+            <span data-editable>08 / 16</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 09 · 5C. EXPERIENCIA GASTRONÓMICA POR ACTOS (NUEVA CON IMAGEN)
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="9">
+      <div class="slide-meta">
+        <span>09 · Plantilla 5C: Menú por actos y maridaje</span>
+        <span>Recorrido sensorial de la cena + foto vertical editable</span>
+      </div>
+      <section class="slide slide--ivory">
+        <div class="split-layout split-layout--reverse">
+          <div class="split-content">
+            <div>
+              <span class="s-kicker"><span class="s-dot"></span><span data-editable>5 · Anatomía de una noche</span></span>
+              <h2 class="s-h2" data-editable>Cuatro actos para <em>saborear</em> una obra</h2>
+
+              <div class="menu-acts">
+                <div class="act-row">
+                  <span class="act-tag" data-editable>Acto I</span>
+                  <div>
+                    <strong data-editable>Bienvenida &amp; bebida de autor</strong>
+                    <p data-editable>Recepción en espacio autorizado con cóctel o mocktail inspirado en la paleta de color de la exposición.</p>
+                  </div>
+                </div>
+                <div class="act-row">
+                  <span class="act-tag" data-editable>Acto II</span>
+                  <div>
+                    <strong data-editable>Entrada narrativa</strong>
+                    <p data-editable>El chef invitado presenta la inspiración artística detrás de los ingredientes y técnicas del platillo.</p>
+                  </div>
+                </div>
+                <div class="act-row">
+                  <span class="act-tag" data-editable>Acto III</span>
+                  <div>
+                    <strong data-editable>Plato fuerte central</strong>
+                    <p data-editable>Propuesta principal acompañada de maridaje sugerido, iluminación cálida y curaduría musical.</p>
+                  </div>
+                </div>
+                <div class="act-row">
+                  <span class="act-tag" data-editable>Acto IV</span>
+                  <div>
+                    <strong data-editable>Postre participativo «Crea tu propia obra»</strong>
+                    <p data-editable>Cierre interactivo donde cada comensal interviene su postre con salsas, texturas y elementos botánicos.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="s-footer">
+              <span data-editable>Duración aproximada: 2.5 horas · Cupo íntimo por edición</span>
+              <span data-editable>09 / 16</span>
+            </div>
+          </div>
+
+          <div class="split-media">
+            <img data-editable-img data-img-id="s09-cocktail" src="https://arocena-a-la-mesa-three.vercel.app/assets/images/dish-cocktail.jpg" alt="Cóctel botánico y maridaje de autor" />
+            <button type="button" class="img-edit-btn" data-img-trigger="s09-cocktail">✎ Cambiar foto</button>
+            <div class="split-caption">
+              <span data-editable>Maridaje opcional · $150–$520 MXN</span>
+              <div data-editable>Coctelería botánica y vinos seleccionados para acompañar cada acto de la cena.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 10 · 5D. PROTOTIPO DIGITAL INTERACTIVO (CON FOTO EDITABLE)
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="10">
+      <div class="slide-meta">
+        <span>10 · Punto 5 (Parte D): Prototipo funcional</span>
+        <span>Landing page interactiva publicada en Vercel y conectada a Supabase</span>
+      </div>
+      <section class="slide slide--ivory">
+        <div class="slide-inner">
+          <div>
+            <span class="s-kicker"><span class="s-dot"></span><span data-editable>5 · Prototipo en vivo</span></span>
+            <h2 class="s-h2" data-editable>Del descubrimiento en redes a la <em>experiencia</em> digital</h2>
+          </div>
+
+          <div class="proto-layout">
+            <div class="browser-mock">
+              <div class="browser-bar">
+                <div class="browser-dots"><i></i><i></i><i></i></div>
+                <div class="browser-url" data-editable>arocena-a-la-mesa-three.vercel.app</div>
+              </div>
+              <div class="browser-screen">
+                <img data-editable-img data-img-id="s10-proto" src="https://arocena-a-la-mesa-three.vercel.app/assets/images/chef-demo-2.jpg" alt="Vista previa del prototipo web" />
+                <button type="button" class="img-edit-btn" data-img-trigger="s10-proto">✎ Cambiar foto</button>
+                <div class="browser-screen__overlay">
+                  <strong data-editable>ARTE</strong>
+                  <em data-editable>a la mesa</em>
+                </div>
+              </div>
+            </div>
+
+            <div class="flow-steps">
+              <div class="flow-step">
+                <span class="flow-step__n" data-editable>01</span>
+                <div>
+                  <strong data-editable>Explora próximas ediciones</strong>
+                  <p data-editable>Catálogo filtrable por Arte, Temporada, Chefs invitados y Exposiciones (7 conceptos desde $1,000 MXN).</p>
+                </div>
+              </div>
+              <div class="flow-step">
+                <span class="flow-step__n" data-editable>02</span>
+                <div>
+                  <strong data-editable>Descubre el menú por actos</strong>
+                  <p data-editable>Cada edición muestra su historia, tiempos, ingredientes y maridajes propios.</p>
+                </div>
+              </div>
+              <div class="flow-step">
+                <span class="flow-step__n" data-editable>03</span>
+                <div>
+                  <strong data-editable>Laboratorio dulce «Crea tu propia obra»</strong>
+                  <p data-editable>Demostración interactiva donde el usuario diseña su postre según la temática de la cena.</p>
+                </div>
+              </div>
+              <div class="flow-step">
+                <span class="flow-step__n" data-editable>04</span>
+                <div>
+                  <strong data-editable>Registro de interés conectado a Supabase</strong>
+                  <p data-editable>Simulación de pase sin cobros reales, lista para validar demanda e integrar boletaje.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="s-footer">
+            <span data-editable>Prototipo desplegado en producción · Listo para demostrar en vivo</span>
+            <span data-editable>10 / 16</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 11 · 6A. VALIDACIÓN Y HALLAZGOS
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="11">
+      <div class="slide-meta">
+        <span>11 · Punto 6: Validación y hallazgos</span>
+        <span>Estrategia de validación por etapas + 4 indicadores clave</span>
+      </div>
+      <section class="slide slide--dark">
+        <div class="slide-inner">
+          <div>
+            <span class="s-kicker"><span class="s-dot"></span><span data-editable>6 · Validación y hallazgos</span></span>
+            <h2 class="s-h2" data-editable>Validar primero con <em>cenas piloto</em> antes de escalar</h2>
+          </div>
+
+          <div class="validation-grid">
+            <div class="stage-box stage-box--accent">
+              <span class="s-kicker" data-editable>Etapa 1 · Validación de bajo riesgo</span>
+              <h3 style="margin:0; font-size:1.8cqw;" data-editable>Cenas piloto de cupo limitado</h3>
+              <p class="s-p" style="font-size:1.18cqw;" data-editable>
+                Eventos temporales en espacios previamente autorizados del museo junto con chefs locales. Permite comprobar la aceptación real y perfeccionar la experiencia sin inversión fija de restaurante.
+              </p>
+            </div>
+
+            <div class="stage-box">
+              <span class="s-kicker" data-editable>Etapa 2 · Crecimiento con evidencia</span>
+              <h3 style="margin:0; font-size:1.8cqw;" data-editable>Posible restaurante o bistró permanente</h3>
+              <p class="s-p" style="font-size:1.18cqw;" data-editable>
+                Solo tras comprobar interés sostenido, demanda y rentabilidad, evaluar un espacio gastronómico permanente dentro del museo conservando la esencia temática.
+              </p>
+            </div>
+          </div>
+
+          <div class="metrics-4">
+            <div class="metric-pill">
+              <span data-editable>Indicador 01</span>
+              <strong data-editable>Temáticas con mayor interés y registros</strong>
+            </div>
+            <div class="metric-pill">
+              <span data-editable>Indicador 02</span>
+              <strong data-editable>Disposición a pagar ($1,000–$1,550 MXN)</strong>
+            </div>
+            <div class="metric-pill">
+              <span data-editable>Indicador 03</span>
+              <strong data-editable>Costos reales, operación y cuidado de obra</strong>
+            </div>
+            <div class="metric-pill">
+              <span data-editable>Indicador 04</span>
+              <strong data-editable>Retroalimentación e intención de regreso</strong>
+            </div>
+          </div>
+
+          <div class="s-footer">
+            <span data-editable>Decisiones respaldadas por datos reales de asistencia y satisfacción</span>
+            <span data-editable>11 / 16</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 12 · 6B. MODELO DE NEGOCIO Y VIABILIDAD (NUEVA CON IMAGEN)
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="12">
+      <div class="slide-meta">
+        <span>12 · Plantilla 6B: Modelo de negocio y viabilidad</span>
+        <span>Arquitectura del museo (foto editable) + 4 bloques operativos</span>
+      </div>
+      <section class="slide slide--ivory">
+        <div class="split-layout">
+          <div class="split-media">
+            <img data-editable-img data-img-id="s12-space" src="https://arocena-a-la-mesa-three.vercel.app/assets/images/space-architecture.jpg" alt="Espacio arquitectónico cultural del museo" />
+            <button type="button" class="img-edit-btn" data-img-trigger="s12-space">✎ Cambiar foto</button>
+            <div class="split-caption">
+              <span data-editable>Resguardo patrimonial · Operación responsable</span>
+              <div data-editable>Montajes exclusivamente en patios, terrazas o salones autorizados, sin interferir con salas de obra.</div>
+            </div>
+          </div>
+
+          <div class="split-content">
+            <div>
+              <span class="s-kicker"><span class="s-dot"></span><span data-editable>6 · Viabilidad y modelo</span></span>
+              <h2 class="s-h2" data-editable>Un formato <em>ligero</em>, sostenible y colaborativo</h2>
+
+              <div class="biz-grid">
+                <div class="biz-card">
+                  <span data-editable>Ingresos</span>
+                  <strong data-editable>Boletos desde $1,000 MXN</strong>
+                  <p data-editable>Preventa anticipada por edición + maridajes opcionales ($150–$520 MXN) que aseguran flujo antes del evento.</p>
+                </div>
+                <div class="biz-card">
+                  <span data-editable>Alianzas clave</span>
+                  <strong data-editable>Chefs y cocinas de La Laguna</strong>
+                  <p data-editable>Colaboración por edición con talento local, compartiendo visibilidad, costos de cocina y audiencias.</p>
+                </div>
+                <div class="biz-card">
+                  <span data-editable>Estructura de costos</span>
+                  <strong data-editable>Cero obra fija en piloto</strong>
+                  <p data-editable>Costos variables ligados a cada cena (insumos, servicio, montaje y difusión), reduciendo riesgo financiero.</p>
+                </div>
+                <div class="biz-card">
+                  <span data-editable>Valor para el museo</span>
+                  <strong data-editable>Nuevas audiencias y recompra</strong>
+                  <p data-editable>Atrae públicos jóvenes, impulsa visitas a exposiciones temporales y fortalece el posicionamiento cultural.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="s-footer">
+              <span data-editable>Equilibrio entre sustentabilidad financiera y misión cultural</span>
+              <span data-editable>12 / 16</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 13 · 7A. BIG IDEA Y ESTRATEGIAS DE MARKETING
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="13">
+      <div class="slide-meta">
+        <span>13 · Punto 7: Big Idea / Eje rector y marketing de lanzamiento</span>
+        <span>Bloque protagonista en borgoña + 4 canales clave</span>
+      </div>
+      <section class="slide slide--burgundy">
+        <div class="slide-inner">
+          <div>
+            <span class="s-kicker"><span class="s-dot"></span><span data-editable>7 · Big Idea y lanzamiento</span></span>
+            <h2 class="s-h2" data-editable>De un museo que conocen, a un lugar que <em>eligen</em></h2>
+          </div>
+
+          <div class="big-idea-banner">
+            <span class="s-kicker" data-editable>Big Idea / Eje rector</span>
+            <p data-editable>
+              “El arte no solamente se observa: se vive, se comparte y se sirve a la mesa.”
+            </p>
+          </div>
+
+          <div class="mkt-grid">
+            <div class="mkt-card">
+              <span data-editable>01 · Contenido social</span>
+              <h4 data-editable>Reels e Instagram</h4>
+              <p data-editable>Videos cortos de emplatado, ambiente e inspiración artística pensados para detonar el plan del fin de semana.</p>
+            </div>
+            <div class="mkt-card">
+              <span data-editable>02 · Pauta digital</span>
+              <h4 data-editable>Meta Ads segmentado</h4>
+              <p data-editable>Pequeñas inversiones en publicidad local en La Laguna para visibilizar cada cena y la cartelera del museo.</p>
+            </div>
+            <div class="mkt-card">
+              <span data-editable>03 · Conversión simple</span>
+              <h4 data-editable>Anuncio → Web → Boleto</h4>
+              <p data-editable>Recorrido sin fricción desde Instagram hacia la landing page para consultar menú, fechas y registrarse.</p>
+            </div>
+            <div class="mkt-card">
+              <span data-editable>04 · Co-marketing</span>
+              <h4 data-editable>Chefs laguneros</h4>
+              <p data-editable>Colaboración cruzada con chefs y restaurantes invitados para atraer a nuevas audiencias al museo.</p>
+            </div>
+          </div>
+
+          <div class="s-footer">
+            <span data-editable>Sin cambiar la esencia del Museo Arocena · Amplificando su valor cultural</span>
+            <span data-editable>13 / 16</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 14 · 7B. HOJA DE RUTA DE LANZAMIENTO (NUEVA)
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="14">
+      <div class="slide-meta">
+        <span>14 · Plantilla 7B: Hoja de ruta de lanzamiento</span>
+        <span>Cronograma en 4 fases desde curaduría hasta escalamiento</span>
+      </div>
+      <section class="slide slide--dark">
+        <div class="slide-inner">
+          <div>
+            <span class="s-kicker"><span class="s-dot"></span><span data-editable>7 · Plan de implementación</span></span>
+            <h2 class="s-h2" data-editable>Hoja de ruta para el <em>lanzamiento</em> piloto</h2>
+          </div>
+
+          <div class="roadmap-grid">
+            <article class="rm-step">
+              <span class="rm-step__phase" data-editable>Fase 01 · Mes 1</span>
+              <h3 data-editable>Curaduría y alianzas</h3>
+              <p data-editable>Definir la primera temática alineada a cartelera, confirmar chef invitado y autorizar el espacio del museo.</p>
+            </article>
+            <article class="rm-step">
+              <span class="rm-step__phase" data-editable>Fase 02 · Mes 2</span>
+              <h3 data-editable>Campaña y preventa</h3>
+              <p data-editable>Lanzar Reels teaser, Meta Ads en La Laguna y abrir registro / venta anticipada en la landing page.</p>
+            </article>
+            <article class="rm-step rm-step--burgundy">
+              <span class="rm-step__phase" data-editable>Fase 03 · Mes 3</span>
+              <h3 data-editable>Cenas piloto</h3>
+              <p data-editable>Ejecutar las primeras 2–3 ediciones de cupo limitado, documentar contenido real y levantar encuestas de salida.</p>
+            </article>
+            <article class="rm-step">
+              <span class="rm-step__phase" data-editable>Fase 04 · Mes 4+</span>
+              <h3 data-editable>Evaluación y escala</h3>
+              <p data-editable>Analizar ocupación, margen y recompra para consolidar el calendario anual o evaluar un espacio permanente.</p>
+            </article>
+          </div>
+
+          <div class="rm-note">
+            <strong style="color:var(--sand);" data-editable>Meta del piloto inicial:</strong>
+            <span style="flex:1; opacity:0.86;" data-editable>Validar demanda real con 80%+ de ocupación en las primeras ediciones y crear una comunidad recurrente en redes sociales.</span>
+          </div>
+
+          <div class="s-footer">
+            <span data-editable>Implementación gradual y medible</span>
+            <span data-editable>14 / 16</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 15 · 8. REFERENCIAS Y CIERRE
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="15">
+      <div class="slide-meta">
+        <span>15 · Punto 8: Referencias y cierre</span>
+        <span>Referentes citados, metodología y frase final del guion</span>
+      </div>
+      <section class="slide slide--obsidian">
+        <div class="slide-inner">
+          <div>
+            <span class="s-kicker"><span class="s-dot"></span><span data-editable>8 · Referencias</span></span>
+            <h2 class="s-h2" data-editable>Fuentes e <em>inspiración</em> del proyecto</h2>
+          </div>
+
+          <div class="refs-layout">
+            <div>
+              <span class="s-kicker" style="color:var(--ivory-bright);" data-editable>Referentes de arte y gastronomía en museos</span>
+              <ul class="refs-list" data-editable>
+                <li><strong>RIJKS — Rijksmuseum (Ámsterdam):</strong> alta cocina vinculada a la colección e identidad nacional del museo.</li>
+                <li><strong>The Modern — MoMA (Nueva York):</strong> gastronomía contemporánea integrada a la experiencia del museo de arte moderno.</li>
+                <li><strong>Nube Siete — MUAC (México):</strong> propuesta culinaria cultural dentro del Museo Universitario de Arte Contemporáneo.</li>
+                <li><strong>Sublimotion (Ibiza) &amp; Experiencias museísticas:</strong> Mia After Dark (Minneapolis Institute of Art), Dalí Museum, Princeton Art Museum y McNay Art Museum.</li>
+                <li><strong>Investigación de mercado propia:</strong> entrevistas a profundidad, focus groups, netnografía y mapas de empatía en La Laguna.</li>
+              </ul>
+            </div>
+
+            <aside class="final-quote-box">
+              <span class="s-kicker" data-editable>Cierre</span>
+              <p class="final-quote" data-editable>
+                “Porque el arte no solamente se observa. También se puede vivir, compartir y, ¿por qué no?, servir a la mesa.”
+              </p>
+              <div style="padding-top:0.8cqw; border-top:1px solid rgba(215,197,165,0.22); font-size:1.12cqw; color:rgba(244,241,234,0.85);" data-editable>
+                Prototipo en vivo: <strong>arocena-a-la-mesa-three.vercel.app</strong>
+              </div>
+            </aside>
+          </div>
+
+          <div class="s-footer">
+            <span data-editable>AROCENA A LA MESA · Gracias por su atención</span>
+            <span data-editable>15 / 16</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         SLIDE 16 · PLANTILLA EXTRA EDITABLE (GALERÍA / EQUIPO / PREGUNTAS)
+         =================================================================== -->
+    <div class="slide-wrap" data-slide="16">
+      <div class="slide-meta">
+        <span>16 · Plantilla extra editable: Galería, equipo y preguntas</span>
+        <span>2 fotos editables + espacio libre para integrantes, QR o agradecimientos</span>
+      </div>
+      <section class="slide slide--dark">
+        <div class="slide-inner">
+          <div>
+            <span class="s-kicker"><span class="s-dot"></span><span data-editable>Plantilla comodín · Equipo y preguntas</span></span>
+            <h2 class="s-h2" data-editable>¿Listos para sentarse <em>a la mesa</em>?</h2>
+          </div>
+
+          <div class="extra-layout">
+            <div class="duo-photos">
+              <div class="duo-photo-box">
+                <img data-editable-img data-img-id="s16-photo1" src="https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-mexico.jpg" alt="Edición Tradición Mexicana" />
+                <button type="button" class="img-edit-btn" data-img-trigger="s16-photo1">✎ Foto 1</button>
+                <div class="duo-photo-label" data-editable>Edición Tradición Mexicana</div>
+              </div>
+              <div class="duo-photo-box">
+                <img data-editable-img data-img-id="s16-photo2" src="https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-navidad.jpg" alt="Edición Gala de Invierno" />
+                <button type="button" class="img-edit-btn" data-img-trigger="s16-photo2">✎ Foto 2</button>
+                <div class="duo-photo-label" data-editable>Edición Gala de Invierno</div>
+              </div>
+            </div>
+
+            <div class="extra-panel">
+              <div>
+                <span class="s-kicker" data-editable>Presentado por</span>
+                <div class="team-rows" style="margin-top:0.9cqw;">
+                  <div class="team-row">
+                    <strong data-editable>Nombre del equipo / Integrantes</strong>
+                    <span data-editable>Agrega aquí los nombres de tu equipo, materia o proyecto</span>
+                  </div>
+                  <div class="team-row">
+                    <strong data-editable>Prototipo interactivo</strong>
+                    <span data-editable>arocena-a-la-mesa-three.vercel.app</span>
+                  </div>
+                  <div class="team-row">
+                    <strong data-editable>Sesión de preguntas y comentarios</strong>
+                    <span data-editable>Espacio abierto para retroalimentación y demostración en vivo</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="font-family:var(--font-serif); font-style:italic; font-size:1.9cqw; color:var(--sand);" data-editable>
+                Muchas gracias por acompañarnos.
+              </div>
+            </div>
+          </div>
+
+          <div class="s-footer">
+            <span data-editable>AROCENA A LA MESA · Comarca Lagunera</span>
+            <span data-editable>16 / 16</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <div class="present-controls">
+    <button type="button" class="t-btn" id="prev-slide">← Anterior</button>
+    <span class="present-counter" id="slide-counter">01 / 16</span>
+    <button type="button" class="t-btn" id="next-slide">Siguiente →</button>
+  </div>
+
+  <!-- Modal para editar cualquier imagen -->
+  <div class="img-modal-backdrop" id="img-modal-backdrop" aria-hidden="true">
+    <div class="img-modal" role="dialog" aria-modal="true" aria-labelledby="img-modal-title">
+      <div class="img-modal__head">
+        <h3 id="img-modal-title">Editar imagen</h3>
+        <button type="button" class="img-modal__close" id="img-modal-close" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div>
+        <span class="img-modal__section-label">1 · Subir foto desde tu computadora</span>
+        <div class="img-modal__row">
+          <input type="file" id="img-file-input" accept="image/*" style="display:none;" />
+          <button type="button" class="t-btn t-btn--primary" id="img-upload-btn">Elegir archivo de tu Mac</button>
+          <button type="button" class="t-btn" id="img-toggle-hide">Ocultar / mostrar imagen</button>
+          <button type="button" class="t-btn t-btn--ghost" id="img-restore-one">Restaurar original</button>
+        </div>
+      </div>
+
+      <div>
+        <span class="img-modal__section-label">2 · O pegar enlace (URL) de una imagen</span>
+        <div class="img-modal__row">
+          <input type="url" class="img-modal__input" id="img-url-input" placeholder="https://ejemplo.com/mi-foto.jpg" />
+          <button type="button" class="t-btn" id="img-apply-url">Aplicar URL</button>
+        </div>
+      </div>
+
+      <div>
+        <span class="img-modal__section-label">3 · Encuadre de la foto</span>
+        <div class="img-modal__row">
+          <button type="button" class="t-btn" data-pos="center top">Arriba</button>
+          <button type="button" class="t-btn" data-pos="center center">Centro</button>
+          <button type="button" class="t-btn" data-pos="center bottom">Abajo</button>
+        </div>
+      </div>
+
+      <div>
+        <span class="img-modal__section-label">4 · O elegir de la galería editorial del proyecto</span>
+        <div class="gallery-grid" id="img-gallery-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de acceso para editar en equipo -->
+  <div class="img-modal-backdrop" id="team-modal-backdrop" aria-hidden="true">
+    <div class="img-modal" role="dialog" aria-modal="true" aria-labelledby="team-modal-title" style="max-width:440px;">
+      <div class="img-modal__head">
+        <h3 id="team-modal-title">Editar en equipo (sincronizado en la nube)</h3>
+        <button type="button" class="img-modal__close" id="team-modal-close" aria-label="Cerrar">✕</button>
+      </div>
+      <p style="margin:0; font-size:13px; color:rgba(244,241,234,0.78); line-height:1.5;">
+        Escribe tu nombre y el <strong>PIN de equipo</strong> para que tus cambios se guarden automáticamente en Supabase y todo tu equipo los vea al instante.
+      </p>
+      <div>
+        <span class="img-modal__section-label">Tu nombre</span>
+        <input type="text" class="img-modal__input" id="team-name-input" placeholder="Ej. Lucila, Sofía, Valeria…" style="width:100%;" />
+      </div>
+      <div>
+        <span class="img-modal__section-label">PIN de equipo</span>
+        <input type="password" class="img-modal__input" id="team-pin-input" placeholder="Ingresa el PIN (4 dígitos)" style="width:100%;" />
+      </div>
+      <p class="team-error" id="team-error"></p>
+      <div class="img-modal__row" style="justify-content:flex-end;">
+        <button type="button" class="t-btn t-btn--ghost" id="team-cancel">Cancelar</button>
+        <button type="button" class="t-btn t-btn--primary" id="team-unlock-btn">Entrar a editar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = 'https://trlkjfhgizpdhwyrzemr.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_BmhA0gHVKQE3AAK5jgpyWQ_d9LgtiDh';
+      const DECK_SLUG = 'arocena-v2';
+      const SHARE_URL = window.location.origin + window.location.pathname;
+      const STORAGE_KEY = 'arocena_deck_v2_edits';
+      const AUTH_KEY = 'arocena_deck_team_auth';
+
+      const wraps = Array.from(document.querySelectorAll('.slide-wrap'));
+      const modeBtns = Array.from(document.querySelectorAll('[data-mode]'));
+      const counter = document.getElementById('slide-counter');
+      const editBtn = document.getElementById('toggle-edit');
+      const shareBtn = document.getElementById('share-team');
+      const resetBtn = document.getElementById('reset-edits');
+      const syncPill = document.getElementById('sync-pill');
+      const syncText = document.getElementById('sync-text');
+      const editorBadge = document.getElementById('editor-badge');
+
+      const editableTexts = Array.from(document.querySelectorAll('[data-editable]'));
+      const editableImgs = Array.from(document.querySelectorAll('img[data-editable-img]'));
+
+      // Asignar IDs estables a cada texto y guardar valores originales
+      const defaultTexts = {};
+      editableTexts.forEach((el, idx) => {
+        const key = 't-' + String(idx + 1).padStart(3, '0');
+        el.dataset.textId = key;
+        defaultTexts[key] = el.innerHTML;
+      });
+
+      const defaultImgs = {};
+      editableImgs.forEach((img) => {
+        defaultImgs[img.dataset.imgId] = {
+          src: img.getAttribute('src'),
+          pos: 'center center',
+          hidden: false
+        };
+      });
+
+      const GALLERY = [
+        { label: 'Contemporáneo', src: 'https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-contemporaneo.jpg' },
+        { label: 'Renacimiento', src: 'https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-renacimiento.jpg' },
+        { label: 'Impresionismo', src: 'https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-impresionismo.jpg' },
+        { label: 'Día de Muertos', src: 'https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-muertos.jpg' },
+        { label: 'Tradición MX', src: 'https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-mexico.jpg' },
+        { label: 'Gala Invierno', src: 'https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-navidad.jpg' },
+        { label: 'Exposiciones', src: 'https://arocena-a-la-mesa-three.vercel.app/assets/images/edition-exposiciones.jpg' },
+        { label: 'Cena ambiente', src: 'https://arocena-a-la-mesa-three.vercel.app/assets/images/hero-dinner.jpg' },
+        { label: 'Chef emplatando', src: 'https://arocena-a-la-mesa-three.vercel.app/assets/images/chef-demo-2.jpg' },
+        { label: 'Cóctel autor', src: 'https://arocena-a-la-mesa-three.vercel.app/assets/images/dish-cocktail.jpg' },
+        { label: 'Arquitectura', src: 'https://arocena-a-la-mesa-three.vercel.app/assets/images/space-architecture.jpg' }
+      ];
+
+      let current = 0;
+      let activeImg = null;
+      let remoteVersion = 0;
+      let pendingTexts = {};
+      let pendingImgs = {};
+      let saveTimer = null;
+      let isFlushing = false;
+      let teamAuth = loadAuth();
+
+      function loadAuth() {
+        try {
+          const raw = localStorage.getItem(AUTH_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.name && parsed.pin) return parsed;
+        } catch (err) {}
+        return null;
+      }
+
+      function saveAuth(name, pin) {
+        teamAuth = { name: name.trim(), pin: pin.trim() };
+        try { localStorage.setItem(AUTH_KEY, JSON.stringify(teamAuth)); } catch (err) {}
+        if (editorBadge) editorBadge.textContent = teamAuth.name;
+      }
+
+      function clearAuth() {
+        teamAuth = null;
+        try { localStorage.removeItem(AUTH_KEY); } catch (err) {}
+      }
+
+      function setSyncStatus(label, state) {
+        if (!syncPill || !syncText) return;
+        syncPill.classList.remove('is-saving', 'is-offline');
+        if (state === 'saving') syncPill.classList.add('is-saving');
+        if (state === 'offline') syncPill.classList.add('is-offline');
+        syncText.textContent = label;
+      }
+
+      function supaHeaders() {
+        return {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY,
+          'Content-Type': 'application/json'
+        };
+      }
+
+      function saveLocalSnapshot() {
+        try {
+          const texts = {};
+          editableTexts.forEach((el) => {
+            const id = el.dataset.textId;
+            if (el.innerHTML !== defaultTexts[id]) texts[id] = el.innerHTML;
+          });
+          const imgs = {};
+          editableImgs.forEach((img) => {
+            const id = img.dataset.imgId;
+            const src = img.getAttribute('src') || '';
+            const pos = img.style.objectPosition || 'center center';
+            const hidden = img.classList.contains('img-is-hidden');
+            if (src !== defaultImgs[id].src || pos !== 'center center' || hidden) {
+              imgs[id] = { src: src.length < 450000 ? src : defaultImgs[id].src, pos, hidden };
+            }
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ texts, imgs }));
+        } catch (err) {}
+      }
+
+      function applyState(textsMap, imgsMap, skipFocused) {
+        const texts = textsMap || {};
+        const imgs = imgsMap || {};
+
+        editableTexts.forEach((el) => {
+          const id = el.dataset.textId;
+          if (skipFocused && (document.activeElement === el || Object.prototype.hasOwnProperty.call(pendingTexts, id))) {
+            return;
+          }
+          const nextHtml = Object.prototype.hasOwnProperty.call(texts, id) ? texts[id] : defaultTexts[id];
+          if (el.innerHTML !== nextHtml) el.innerHTML = nextHtml;
+        });
+
+        editableImgs.forEach((img) => {
+          const id = img.dataset.imgId;
+          if (skipFocused && Object.prototype.hasOwnProperty.call(pendingImgs, id)) {
+            return;
+          }
+          const saved = imgs[id] || defaultImgs[id];
+          const resolvedSrc = saved.src && saved.src.startsWith('assets/images/')
+            ? 'https://arocena-a-la-mesa-three.vercel.app/' + saved.src
+            : saved.src;
+          if (resolvedSrc && img.getAttribute('src') !== resolvedSrc) {
+            img.setAttribute('src', resolvedSrc);
+          }
+          img.style.objectPosition = saved.pos || 'center center';
+          img.classList.toggle('img-is-hidden', Boolean(saved.hidden));
+        });
+      }
+
+      async function fetchRemoteState(isInitial) {
+        try {
+          const url = SUPABASE_URL + '/rest/v1/presentation_decks?slug=eq.' + DECK_SLUG + '&select=version,texts,images,updated_by,updated_at';
+          const res = await fetch(url, { headers: supaHeaders() });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const rows = await res.json();
+          if (!Array.isArray(rows) || !rows.length) return;
+          const row = rows[0];
+          const incomingVersion = Number(row.version || 1);
+
+          if (isInitial || incomingVersion > remoteVersion) {
+            remoteVersion = incomingVersion;
+            applyState(row.texts, row.images, !isInitial);
+            saveLocalSnapshot();
+            if (row.updated_by && row.updated_by !== 'Sistema') {
+              setSyncStatus('Sincronizado · ' + row.updated_by, 'ok');
+            } else {
+              setSyncStatus('Nube conectada', 'ok');
+            }
+          }
+        } catch (err) {
+          if (isInitial) {
+            loadLocalSnapshot();
+            setSyncStatus('Modo local (sin red)', 'offline');
+          }
+        }
+      }
+
+      function loadLocalSnapshot() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const payload = JSON.parse(raw);
+          if (payload && typeof payload === 'object') {
+            applyState(payload.texts, payload.imgs, false);
+          }
+        } catch (err) {}
+      }
+
+      async function flushCloudPatch() {
+        if (isFlushing) return;
+        const hasTexts = Object.keys(pendingTexts).length > 0;
+        const hasImgs = Object.keys(pendingImgs).length > 0;
+        if (!hasTexts && !hasImgs) return;
+
+        if (!teamAuth) {
+          saveLocalSnapshot();
+          return;
+        }
+
+        const textsToSend = pendingTexts;
+        const imgsToSend = pendingImgs;
+        pendingTexts = {};
+        pendingImgs = {};
+        isFlushing = true;
+        setSyncStatus('Guardando en la nube…', 'saving');
+
+        try {
+          const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/save_presentation_patch', {
+            method: 'POST',
+            headers: supaHeaders(),
+            body: JSON.stringify({
+              p_slug: DECK_SLUG,
+              p_pin: teamAuth.pin,
+              p_texts_patch: textsToSend,
+              p_images_patch: imgsToSend,
+              p_editor: teamAuth.name
+            })
+          });
+
+          if (!res.ok) {
+            const errBody = await res.text();
+            if (res.status === 401 || res.status === 403 || errBody.includes('PIN')) {
+              clearAuth();
+              setEditing(false);
+              openTeamModal('PIN de equipo incorrecto. Vuelve a ingresarlo.');
+            }
+            throw new Error(errBody || ('HTTP ' + res.status));
+          }
+
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows[0] && rows[0].version) {
+            remoteVersion = Number(rows[0].version);
+          }
+          saveLocalSnapshot();
+          setSyncStatus('Guardado · ' + teamAuth.name + ' ✓', 'ok');
+        } catch (err) {
+          // Re-encolar para reintentar si falló red temporalmente
+          pendingTexts = Object.assign({}, textsToSend, pendingTexts);
+          pendingImgs = Object.assign({}, imgsToSend, pendingImgs);
+          saveLocalSnapshot();
+          setSyncStatus('Guardado local (sin red)', 'offline');
+        } finally {
+          isFlushing = false;
+          if (Object.keys(pendingTexts).length || Object.keys(pendingImgs).length) {
+            scheduleFlush(1200);
+          }
+        }
+      }
+
+      function scheduleFlush(delay) {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(flushCloudPatch, typeof delay === 'number' ? delay : 650);
+      }
+
+      function queueTextEdit(el) {
+        pendingTexts[el.dataset.textId] = el.innerHTML;
+        saveLocalSnapshot();
+        setSyncStatus('Guardando…', 'saving');
+        scheduleFlush(650);
+      }
+
+      function queueImgEdit(imgEl) {
+        const id = imgEl.dataset.imgId;
+        pendingImgs[id] = {
+          src: imgEl.getAttribute('src') || defaultImgs[id].src,
+          pos: imgEl.style.objectPosition || 'center center',
+          hidden: imgEl.classList.contains('img-is-hidden')
+        };
+        saveLocalSnapshot();
+        setSyncStatus('Guardando foto…', 'saving');
+        scheduleFlush(150);
+      }
+
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = reject;
+          reader.onload = (ev) => {
+            const probe = new Image();
+            probe.onerror = () => resolve(ev.target.result);
+            probe.onload = () => {
+              const maxW = 1280;
+              let w = probe.naturalWidth || probe.width;
+              let h = probe.naturalHeight || probe.height;
+              if (w > maxW) {
+                h = Math.round((h * maxW) / w);
+                w = maxW;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(probe, 0, 0, w, h);
+              try {
+                resolve(canvas.toDataURL('image/jpeg', 0.82));
+              } catch (err) {
+                resolve(ev.target.result);
+              }
+            };
+            probe.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // --- Modos de vista ---
+      function setMode(mode) {
+        document.body.classList.remove('mode-scroll', 'mode-grid', 'mode-present');
+        if (mode !== 'scroll') document.body.classList.add('mode-' + mode);
+        modeBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.mode === mode));
+        showSlide(current);
+      }
+
+      function showSlide(idx) {
+        current = (idx + wraps.length) % wraps.length;
+        wraps.forEach((w, i) => w.classList.toggle('is-current', i === current));
+        if (counter) {
+          counter.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(wraps.length).padStart(2, '0');
+        }
+      }
+
+      function setEditing(enabled) {
+        document.body.classList.toggle('is-editing', enabled);
+        editBtn.classList.toggle('is-active', enabled);
+        editBtn.textContent = enabled ? 'Listo de editar' : 'Editar en equipo';
+        if (teamAuth && editorBadge) editorBadge.textContent = teamAuth.name;
+        editableTexts.forEach((el) => {
+          el.contentEditable = enabled ? 'true' : 'false';
+        });
+        if (!enabled) {
+          closeImgModal();
+          flushCloudPatch();
+        }
+      }
+
+      modeBtns.forEach((btn) => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
+
+      wraps.forEach((w, idx) => {
+        w.addEventListener('click', () => {
+          if (document.body.classList.contains('mode-grid') && !document.body.classList.contains('is-editing')) {
+            current = idx;
+            setMode('present');
+          }
+        });
+      });
+
+      document.getElementById('prev-slide').addEventListener('click', () => showSlide(current - 1));
+      document.getElementById('next-slide').addEventListener('click', () => showSlide(current + 1));
+
+      // --- Modal acceso de equipo (Nombre + PIN) ---
+      const teamModalBackdrop = document.getElementById('team-modal-backdrop');
+      const teamModalClose = document.getElementById('team-modal-close');
+      const teamCancel = document.getElementById('team-cancel');
+      const teamNameInput = document.getElementById('team-name-input');
+      const teamPinInput = document.getElementById('team-pin-input');
+      const teamError = document.getElementById('team-error');
+      const teamUnlockBtn = document.getElementById('team-unlock-btn');
+      let pendingActionAfterUnlock = 'edit';
+
+      function openTeamModal(errMsg, nextAction) {
+        pendingActionAfterUnlock = nextAction || 'edit';
+        teamNameInput.value = (teamAuth && teamAuth.name) || '';
+        teamPinInput.value = '';
+        if (errMsg) {
+          teamError.textContent = errMsg;
+          teamError.classList.add('is-visible');
+        } else {
+          teamError.classList.remove('is-visible');
+        }
+        teamModalBackdrop.classList.add('is-open');
+        teamModalBackdrop.setAttribute('aria-hidden', 'false');
+        setTimeout(() => (teamNameInput.value ? teamPinInput : teamNameInput).focus(), 40);
+      }
+
+      function closeTeamModal() {
+        teamModalBackdrop.classList.remove('is-open');
+        teamModalBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      async function verifyAndUnlock() {
+        const name = teamNameInput.value.trim() || 'Equipo';
+        const pin = teamPinInput.value.trim();
+        if (!pin) {
+          teamError.textContent = 'Ingresa el PIN de equipo para guardar cambios.';
+          teamError.classList.add('is-visible');
+          return;
+        }
+
+        teamUnlockBtn.disabled = true;
+        teamUnlockBtn.textContent = 'Verificando…';
+        teamError.classList.remove('is-visible');
+
+        try {
+          // Validación real contra Supabase RPC (parche vacío = solo valida PIN y registra conexión)
+          const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/save_presentation_patch', {
+            method: 'POST',
+            headers: supaHeaders(),
+            body: JSON.stringify({
+              p_slug: DECK_SLUG,
+              p_pin: pin,
+              p_texts_patch: {},
+              p_images_patch: {},
+              p_editor: name
+            })
+          });
+
+          if (!res.ok) {
+            teamError.textContent = 'PIN incorrecto. Pídele el PIN de 4 dígitos a tu equipo.';
+            teamError.classList.add('is-visible');
+            return;
+          }
+
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows[0] && rows[0].version) {
+            remoteVersion = Number(rows[0].version);
+          }
+          saveAuth(name, pin);
+          closeTeamModal();
+          setSyncStatus('Editando · ' + name, 'ok');
+
+          if (pendingActionAfterUnlock === 'reset') {
+            performCloudReset();
+          } else {
+            setEditing(true);
+          }
+        } catch (err) {
+          teamError.textContent = 'No se pudo conectar con Supabase. Revisa tu conexión.';
+          teamError.classList.add('is-visible');
+        } finally {
+          teamUnlockBtn.disabled = false;
+          teamUnlockBtn.textContent = 'Entrar a editar';
+        }
+      }
+
+      teamUnlockBtn.addEventListener('click', verifyAndUnlock);
+      teamPinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') verifyAndUnlock(); });
+      teamModalClose.addEventListener('click', closeTeamModal);
+      teamCancel.addEventListener('click', closeTeamModal);
+      teamModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === teamModalBackdrop) closeTeamModal();
+      });
+
+      editBtn.addEventListener('click', () => {
+        if (document.body.classList.contains('is-editing')) {
+          setEditing(false);
+          return;
+        }
+        if (teamAuth) {
+          setEditing(true);
+        } else {
+          openTeamModal('', 'edit');
+        }
+      });
+
+      shareBtn.addEventListener('click', () => {
+        const msg = SHARE_URL;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg).then(() => {
+            shareBtn.textContent = '¡Link copiado! ✓';
+            setTimeout(() => { shareBtn.textContent = 'Compartir link'; }, 2400);
+          }).catch(() => {
+            window.prompt('Copia este enlace para tu equipo (PIN: 2026):', msg);
+          });
+        } else {
+          window.prompt('Copia este enlace para tu equipo (PIN: 2026):', msg);
+        }
+      });
+
+      editableTexts.forEach((el) => {
+        el.addEventListener('input', () => queueTextEdit(el));
+      });
+
+      async function performCloudReset() {
+        if (!teamAuth) {
+          openTeamModal('', 'reset');
+          return;
+        }
+        setSyncStatus('Restaurando…', 'saving');
+        try {
+          const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/reset_presentation_deck', {
+            method: 'POST',
+            headers: supaHeaders(),
+            body: JSON.stringify({
+              p_slug: DECK_SLUG,
+              p_pin: teamAuth.pin,
+              p_editor: teamAuth.name
+            })
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows[0] && rows[0].version) {
+            remoteVersion = Number(rows[0].version);
+          }
+          pendingTexts = {};
+          pendingImgs = {};
+          applyState({}, {}, false);
+          try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+          setSyncStatus('Restaurado · ' + teamAuth.name, 'ok');
+        } catch (err) {
+          setSyncStatus('Error al restaurar', 'offline');
+        }
+      }
+
+      resetBtn.addEventListener('click', () => {
+        if (!teamAuth) {
+          openTeamModal('', 'reset');
+          return;
+        }
+        performCloudReset();
+      });
+
+      document.getElementById('export-pdf').addEventListener('click', () => {
+        if (document.body.classList.contains('is-editing')) {
+          setEditing(false);
+        }
+        window.print();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (teamModalBackdrop.classList.contains('is-open')) {
+          if (e.key === 'Escape') closeTeamModal();
+          return;
+        }
+        if (imgModalBackdrop.classList.contains('is-open')) {
+          if (e.key === 'Escape') closeImgModal();
+          return;
+        }
+        if (document.body.classList.contains('is-editing')) return;
+        if (!document.body.classList.contains('mode-present')) return;
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); showSlide(current + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); showSlide(current - 1); }
+        if (e.key === 'Escape') setMode('scroll');
+      });
+
+      // --- Editor de imágenes ---
+      const imgModalBackdrop = document.getElementById('img-modal-backdrop');
+      const imgModalClose = document.getElementById('img-modal-close');
+      const imgFileInput = document.getElementById('img-file-input');
+      const imgUploadBtn = document.getElementById('img-upload-btn');
+      const imgUrlInput = document.getElementById('img-url-input');
+      const imgApplyUrl = document.getElementById('img-apply-url');
+      const imgToggleHide = document.getElementById('img-toggle-hide');
+      const imgRestoreOne = document.getElementById('img-restore-one');
+      const imgGalleryGrid = document.getElementById('img-gallery-grid');
+
+      GALLERY.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'gallery-thumb';
+        btn.innerHTML = '<img src="' + item.src + '" alt="' + item.label + '" /><span>' + item.label + '</span>';
+        btn.addEventListener('click', () => {
+          if (!activeImg) return;
+          activeImg.setAttribute('src', item.src);
+          activeImg.classList.remove('img-is-hidden');
+          queueImgEdit(activeImg);
+          closeImgModal();
+        });
+        imgGalleryGrid.appendChild(btn);
+      });
+
+      function openImgModal(imgEl) {
+        activeImg = imgEl;
+        const currentSrc = imgEl.getAttribute('src') || '';
+        imgUrlInput.value = currentSrc.startsWith('http') ? currentSrc : '';
+        imgModalBackdrop.classList.add('is-open');
+        imgModalBackdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeImgModal() {
+        imgModalBackdrop.classList.remove('is-open');
+        imgModalBackdrop.setAttribute('aria-hidden', 'true');
+        activeImg = null;
+      }
+
+      document.querySelectorAll('[data-img-trigger]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const target = document.querySelector('img[data-img-id="' + btn.dataset.imgTrigger + '"]');
+          if (target) openImgModal(target);
+        });
+      });
+
+      editableImgs.forEach((img) => {
+        img.addEventListener('click', (e) => {
+          if (!document.body.classList.contains('is-editing')) return;
+          e.stopPropagation();
+          openImgModal(img);
+        });
+      });
+
+      imgModalClose.addEventListener('click', closeImgModal);
+      imgModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === imgModalBackdrop) closeImgModal();
+      });
+
+      imgUploadBtn.addEventListener('click', () => imgFileInput.click());
+
+      imgFileInput.addEventListener('change', async () => {
+        const file = imgFileInput.files && imgFileInput.files[0];
+        if (!file || !activeImg) return;
+        const target = activeImg;
+        imgFileInput.value = '';
+        try {
+          const dataUrl = await compressImageFile(file);
+          target.setAttribute('src', dataUrl);
+          target.classList.remove('img-is-hidden');
+          queueImgEdit(target);
+          closeImgModal();
+        } catch (err) {
+          closeImgModal();
+        }
+      });
+
+      imgApplyUrl.addEventListener('click', () => {
+        const url = imgUrlInput.value.trim();
+        if (!url || !activeImg) return;
+        activeImg.setAttribute('src', url);
+        activeImg.classList.remove('img-is-hidden');
+        queueImgEdit(activeImg);
+        closeImgModal();
+      });
+
+      imgToggleHide.addEventListener('click', () => {
+        if (!activeImg) return;
+        activeImg.classList.toggle('img-is-hidden');
+        queueImgEdit(activeImg);
+        closeImgModal();
+      });
+
+      imgRestoreOne.addEventListener('click', () => {
+        if (!activeImg) return;
+        const def = defaultImgs[activeImg.dataset.imgId];
+        if (def) {
+          activeImg.setAttribute('src', def.src);
+          activeImg.style.objectPosition = def.pos;
+          activeImg.classList.remove('img-is-hidden');
+          queueImgEdit(activeImg);
+        }
+        closeImgModal();
+      });
+
+      document.querySelectorAll('[data-pos]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!activeImg) return;
+          activeImg.style.objectPosition = btn.dataset.pos;
+          queueImgEdit(activeImg);
+        });
+      });
+
+      // Carga inicial desde Supabase + sincronización automática cada 4 s
+      fetchRemoteState(true);
+      setInterval(() => {
+        if (!document.hidden) fetchRemoteState(false);
+      }, 4000);
+    })();
+  </script>
+</body>
+</html>
