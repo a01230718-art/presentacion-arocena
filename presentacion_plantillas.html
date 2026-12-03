@@ -2573,6 +2573,478 @@
       color: #fff;
     }
 
+    /* =====================================================================
+       DOS OPCIONES DE PORTADA / HOOK EDITORIAL (100% EDITABLES)
+       ===================================================================== */
+    .hook-style-bar {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(23, 18, 15, 0.92);
+      border: 1px solid rgba(227, 212, 190, 0.24);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: rgba(251, 247, 240, 0.8);
+    }
+
+    body.is-editing .hook-style-bar { display: flex; }
+    body.mode-present .hook-style-bar { display: none !important; }
+
+    .hs-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hs-label {
+      font-family: var(--font-cond);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sand);
+      margin-right: 2px;
+    }
+
+    .hs-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 140ms ease, border-color 140ms ease;
+    }
+
+    .hs-swatch:hover, .hs-swatch.is-active { transform: scale(1.16); border-color: #fff; }
+
+    .hs-font-btn {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 241, 234, 0.22);
+      background: transparent;
+      color: var(--ivory);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hs-font-btn.is-active { background: var(--sand); color: var(--charcoal); border-color: var(--sand); }
+
+    /* Variables dinámicas por opción (editables por usuario y sincronizadas) */
+    .slide--hook-opt {
+      --hk-bg: #FAF5EC;
+      --hk-ink: #322118;
+      --hk-muted: #6A5548;
+      --hk-accent: #6A2A35;
+      --hk-title-font: var(--font-editorial);
+      background: var(--hk-bg);
+      color: var(--hk-ink);
+    }
+
+    body.is-editing .slide--hook-opt [contenteditable="true"] {
+      outline-color: rgba(106, 42, 53, 0.45);
+    }
+
+    /* ---------- OPCIÓN 1: EDITORIAL GASTRONÓMICA (PORTADA DE REVISTA) ---------- */
+    .hk1-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 3.4cqw 4.6cqw 3.2cqw;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 1.8cqw;
+    }
+
+    .hk1-masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1cqw;
+      border-bottom: 1px solid rgba(50, 33, 24, 0.16);
+      font-family: var(--font-cond);
+      font-size: 1.04cqw;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--hk-muted);
+    }
+
+    .hk1-masthead__issue { color: var(--hk-accent); }
+
+    .hk1-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 3.4cqw;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .hk1-dish-col {
+      position: relative;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hk1-dish-frame {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      background: #E7DCCB;
+      border-radius: 0.4cqw;
+    }
+
+    .hk1-dish-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hk1-title-overlay {
+      position: absolute;
+      top: 1.6cqw;
+      left: 0;
+      right: auto;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .hk1-dish-frame .img-edit-btn,
+    .hk1-dish-frame .img-del-btn {
+      top: auto;
+      bottom: 1.2cqw;
+    }
+
+    .hk1-inset-photo .img-edit-btn,
+    .hk1-inset-photo .img-del-btn {
+      top: auto;
+      bottom: 0.4cqw;
+      font-size: 0.7cqw;
+      padding: 0.22cqw 0.48cqw;
+    }
+
+    .hk1-inset-photo .img-edit-btn { right: 0.4cqw; }
+    .hk1-inset-photo .img-del-btn { left: 0.4cqw; }
+
+    .hk1-title-overlay > * { pointer-events: auto; }
+
+    .hk1-title {
+      margin: 0;
+      font-family: var(--hk-title-font);
+      font-weight: 600;
+      font-size: 7.4cqw;
+      line-height: 0.84;
+      letter-spacing: -0.025em;
+      color: var(--hk-ink);
+      text-transform: uppercase;
+      display: inline-block;
+      background: var(--hk-bg);
+      padding: 0.25cqw 1.6cqw 0.45cqw 0;
+    }
+
+    .hk1-title-sub {
+      display: inline-block;
+      margin-left: 14cqw;
+      margin-top: 0.35cqw;
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 4.5cqw;
+      line-height: 0.92;
+      color: var(--hk-accent);
+      background: var(--hk-bg);
+      padding: 0.15cqw 1.4cqw 0.35cqw 1.2cqw;
+    }
+
+    .hk1-right-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 1.6cqw;
+      padding-top: 13.8cqw;
+      min-height: 0;
+    }
+
+    .hk1-hook {
+      margin: 0;
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 2.55cqw;
+      line-height: 1.1;
+      color: var(--hk-ink);
+    }
+
+    .hk1-accent-rule {
+      width: 3.6cqw;
+      height: 2px;
+      background: var(--hk-accent);
+    }
+
+    .hk1-copy {
+      margin: 0;
+      font-size: 1.14cqw;
+      line-height: 1.52;
+      color: var(--hk-muted);
+      max-width: 34ch;
+    }
+
+    .hk1-museum-inset {
+      display: grid;
+      grid-template-columns: 9.8cqw 1fr;
+      gap: 1.2cqw;
+      align-items: center;
+      padding-top: 1.2cqw;
+      border-top: 1px solid rgba(50, 33, 24, 0.14);
+    }
+
+    .hk1-inset-photo {
+      position: relative;
+      height: 7.4cqw;
+      border-radius: 4.8cqw 4.8cqw 0.35cqw 0.35cqw;
+      overflow: hidden;
+      background: #DFD1BC;
+    }
+
+    .hk1-inset-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hk1-inset-meta span {
+      display: block;
+      font-family: var(--font-cond);
+      font-size: 0.94cqw;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--hk-accent);
+      margin-bottom: 0.25cqw;
+    }
+
+    .hk1-inset-meta p {
+      margin: 0;
+      font-size: 0.98cqw;
+      line-height: 1.38;
+      color: var(--hk-muted);
+    }
+
+    .hk1-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.85cqw;
+      border-top: 1px solid rgba(50, 33, 24, 0.14);
+      font-family: var(--font-cond);
+      font-size: 0.96cqw;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--hk-muted);
+    }
+
+    /* ---------- OPCIÓN 2: EXPERIENCIA MUSEO + GASTRONOMÍA (CONCEPTUAL) ---------- */
+    .slide--hook-opt2 {
+      --hk-bg: #EFE6D8;
+    }
+
+    .hk2-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 3.6cqw 4.8cqw 3.2cqw;
+      display: grid;
+      grid-template-columns: 0.96fr 1.04fr;
+      gap: 3.8cqw;
+    }
+
+    .hk2-visual-col {
+      position: relative;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .hk2-arch-museum {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 68%;
+      height: 86%;
+      border-radius: 16cqw 16cqw 0.4cqw 0.4cqw;
+      overflow: hidden;
+      background: #D9C9B2;
+      border: 1px solid rgba(50, 33, 24, 0.12);
+    }
+
+    .hk2-arch-museum img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hk2-arch-tag {
+      position: absolute;
+      bottom: 1.2cqw;
+      left: 1.2cqw;
+      padding: 0.35cqw 0.85cqw;
+      background: var(--hk-bg);
+      color: var(--hk-ink);
+      font-family: var(--font-cond);
+      font-size: 0.92cqw;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .hk2-plate-overlap {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 62%;
+      height: 54%;
+      padding: 0.85cqw;
+      background: var(--hk-bg);
+      border-radius: 0.4cqw;
+      z-index: 4;
+    }
+
+    .hk2-plate-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 0.3cqw;
+      background: #D9C9B2;
+    }
+
+    .hk2-plate-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hk2-vertical-note {
+      position: absolute;
+      top: 1.2cqw;
+      right: 0.6cqw;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: var(--font-cond);
+      font-size: 0.94cqw;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--hk-muted);
+    }
+
+    .hk2-copy-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.6cqw 0 0.2cqw;
+    }
+
+    .hk2-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1cqw;
+      border-bottom: 1px solid rgba(50, 33, 24, 0.16);
+      font-family: var(--font-cond);
+      font-size: 1cqw;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--hk-muted);
+    }
+
+    .hk2-main-block {
+      margin: auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4cqw;
+    }
+
+    .hk2-eyebrow {
+      font-family: var(--font-cond);
+      font-size: 1.08cqw;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--hk-accent);
+    }
+
+    .hk2-wordmark {
+      margin: 0;
+      font-family: var(--hk-title-font);
+      font-weight: 600;
+      font-size: 6.4cqw;
+      line-height: 0.86;
+      letter-spacing: -0.025em;
+      color: var(--hk-ink);
+      text-transform: uppercase;
+    }
+
+    .hk2-wordmark span {
+      display: block;
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: -0.01em;
+      font-size: 4.9cqw;
+      color: var(--hk-accent);
+      margin-top: 0.2cqw;
+    }
+
+    .hk2-statement {
+      margin: 0.5cqw 0 0;
+      padding-left: 1.4cqw;
+      border-left: 2px solid var(--hk-accent);
+      font-family: var(--font-editorial);
+      font-style: italic;
+      font-size: 2.35cqw;
+      line-height: 1.14;
+      color: var(--hk-ink);
+      max-width: 26ch;
+    }
+
+    .hk2-sub {
+      margin: 0;
+      font-size: 1.15cqw;
+      line-height: 1.52;
+      color: var(--hk-muted);
+      max-width: 40ch;
+    }
+
+    .hk2-bottom-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.9cqw;
+      border-top: 1px solid rgba(50, 33, 24, 0.16);
+      font-family: var(--font-cond);
+      font-size: 0.98cqw;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--hk-muted);
+    }
+
+    @media print {
+      .hook-style-bar { display: none !important; }
+    }
+
     /* Exportación PDF 16:9 exacta para subir a Canva */
     @page { size: 13.333in 7.5in; margin: 0; }
 
@@ -2610,7 +3082,8 @@
       <strong>AROCENA</strong>
       <em>a la mesa</em>
       <div class="sec-switch" role="group" aria-label="Filtrar sección">
-        <button type="button" class="sec-btn is-active" data-section-filter="all">Todas (26)</button>
+        <button type="button" class="sec-btn is-active" data-section-filter="all">Todas (28)</button>
+        <button type="button" class="sec-btn" data-section-filter="hook">Portadas Hook (2)</button>
         <button type="button" class="sec-btn" data-section-filter="nueva">Nueva Edición (10)</button>
         <button type="button" class="sec-btn" data-section-filter="original">Originales (16)</button>
       </div>
@@ -2639,9 +3112,179 @@
   <main class="deck-viewport" id="deck">
 
     <!-- ===================================================================
+         REDISEÑO DE PORTADA / HOOK · 2 OPCIONES EDITORIALES COMPARABLES
+         =================================================================== -->
+    <div class="section-divider" id="opciones-hook">
+      <div>
+        <span class="section-divider__kicker">Rediseño de Portada · Hook (Compara y elige tu favorita)</span>
+        <h2>Dos opciones editoriales 100% editables · AROCENA A LA MESA</h2>
+        <p>En <strong>Editar en equipo</strong> puedes cambiar cualquier texto, foto, borrar fotos, y ajustar fondo, tipografía y color de acento en cada opción.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="t-btn t-btn--primary" id="compare-hooks-grid">Comparar lado a lado</button>
+      </div>
+    </div>
+
+    <!-- OPCIÓN 1 · EDITORIAL GASTRONÓMICA (PRIMERA PÁGINA DE REVISTA) -->
+    <div class="slide-wrap is-current" data-slide="hook-1" data-section="hook">
+      <div class="slide-meta">
+        <span>Opción 1 · Editorial Gastronómica (Portada de revista de arte &amp; cocina)</span>
+        <span>Textos, fotos, fondo, tipografía y acento editables individualmente</span>
+      </div>
+      <section class="slide slide--hook-opt" id="hook-slide-1" data-hook-style="hook-1">
+        <div class="hk1-canvas">
+          <header class="hk1-masthead" data-anim="1">
+            <span data-editable data-text-id="h1-01">Museo Arocena · Comarca Lagunera</span>
+            <span class="hk1-masthead__issue" data-editable data-text-id="h1-02">Edición Cultural N.° 01</span>
+            <span data-editable data-text-id="h1-03">Arte · Cultura · Gastronomía</span>
+          </header>
+
+          <div class="hk1-stage">
+            <div class="hk1-title-overlay" data-anim="1">
+              <h1 class="hk1-title" data-editable data-text-id="h1-04">AROCENA</h1><br />
+              <span class="hk1-title-sub" data-editable data-text-id="h1-05">a la mesa</span>
+            </div>
+
+            <div class="hk1-dish-col" data-anim="2">
+              <div class="hk1-dish-frame">
+                <img data-editable-img data-img-id="hk1-dish" src="assets/images/edition-contemporaneo.jpg" alt="Platillo de autor en composición editorial" />
+                <button type="button" class="img-edit-btn" data-img-trigger="hk1-dish">✎ Cambiar foto</button>
+              </div>
+            </div>
+
+            <div class="hk1-right-col" data-anim="3">
+              <p class="hk1-hook" data-editable data-text-id="h1-06">
+                «¿Y si el arte también se pudiera saborear?»
+              </p>
+              <div class="hk1-accent-rule" aria-hidden="true"></div>
+              <p class="hk1-copy" data-editable data-text-id="h1-07">
+                Una experiencia gastronómica contemporánea donde las exposiciones del museo salen de la galería para servirse en la mesa.
+              </p>
+
+              <div class="hk1-museum-inset">
+                <div class="hk1-inset-photo">
+                  <img data-editable-img data-img-id="hk1-museum" src="assets/images/space-architecture.jpg" alt="Detalle arquitectónico del museo" />
+                  <button type="button" class="img-edit-btn" data-img-trigger="hk1-museum" style="font-size:0.78cqw; padding:0.35cqw 0.65cqw;">✎ Foto</button>
+                </div>
+                <div class="hk1-inset-meta">
+                  <span data-editable data-text-id="h1-08">Arquitectura &amp; Mesa</span>
+                  <p data-editable data-text-id="h1-09">Cenas temáticas con talento culinario de La Laguna inspiradas en las obras del museo.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="hk1-foot">
+            <span data-editable data-text-id="h1-10">Propuesta de innovación cultural · Experiencias temáticas</span>
+            <span data-editable data-text-id="h1-11">01 · Hook</span>
+          </footer>
+        </div>
+      </section>
+
+      <div class="hook-style-bar" data-style-controls="hook-1">
+        <div class="hs-group">
+          <span class="hs-label">Fondo:</span>
+          <button type="button" class="hs-swatch is-active" data-set-bg="#FAF5EC" style="background:#FAF5EC;" title="Crema luminoso"></button>
+          <button type="button" class="hs-swatch" data-set-bg="#EFE6D8" style="background:#EFE6D8;" title="Beige cálido"></button>
+          <button type="button" class="hs-swatch" data-set-bg="#E5D7C2" style="background:#E5D7C2;" title="Arena"></button>
+          <button type="button" class="hs-swatch" data-set-bg="#D9C5AD" style="background:#D9C5AD;" title="Café claro"></button>
+        </div>
+        <div class="hs-group">
+          <span class="hs-label">Tipografía:</span>
+          <button type="button" class="hs-font-btn is-active" data-set-font="editorial">Cormorant</button>
+          <button type="button" class="hs-font-btn" data-set-font="serif">Instrument</button>
+          <button type="button" class="hs-font-btn" data-set-font="sans">Manrope</button>
+        </div>
+        <div class="hs-group">
+          <span class="hs-label">Acento:</span>
+          <button type="button" class="hs-swatch is-active" data-set-accent="#6A2A35" style="background:#6A2A35;" title="Vino"></button>
+          <button type="button" class="hs-swatch" data-set-accent="#B66143" style="background:#B66143;" title="Terracota"></button>
+          <button type="button" class="hs-swatch" data-set-accent="#687049" style="background:#687049;" title="Oliva"></button>
+          <button type="button" class="hs-swatch" data-set-accent="#322118" style="background:#322118;" title="Chocolate"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPCIÓN 2 · EXPERIENCIA MUSEO + GASTRONOMÍA (CONCEPTUAL Y ARTÍSTICA) -->
+    <div class="slide-wrap" data-slide="hook-2" data-section="hook">
+      <div class="slide-meta">
+        <span>Opción 2 · Experiencia Museo + Gastronomía (Composición conceptual donde el arte y la mesa se encuentran)</span>
+        <span>Arco arquitectónico + platillo superpuesto · Todo editable individualmente</span>
+      </div>
+      <section class="slide slide--hook-opt slide--hook-opt2" id="hook-slide-2" data-hook-style="hook-2">
+        <div class="hk2-canvas">
+          <div class="hk2-visual-col" data-anim="2">
+            <span class="hk2-vertical-note" data-editable data-text-id="h2-01">MUSEO · ARTE · MESA</span>
+
+            <div class="hk2-arch-museum">
+              <img data-editable-img data-img-id="hk2-museum" src="assets/images/space-architecture.jpg" alt="Galería y arquitectura clásica del museo" />
+              <button type="button" class="img-edit-btn" data-img-trigger="hk2-museum">✎ Foto galería</button>
+              <span class="hk2-arch-tag" data-editable data-text-id="h2-02">La galería</span>
+            </div>
+
+            <div class="hk2-plate-overlap">
+              <div class="hk2-plate-inner">
+                <img data-editable-img data-img-id="hk2-dish" src="assets/images/edition-renacimiento.jpg" alt="Platillo de autor inspirado en el Renacimiento" />
+                <button type="button" class="img-edit-btn" data-img-trigger="hk2-dish">✎ Foto mesa</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hk2-copy-col">
+            <div class="hk2-top-meta" data-anim="1">
+              <span data-editable data-text-id="h2-03">Propuesta cultural · La Laguna</span>
+              <span data-editable data-text-id="h2-04">Museo Arocena</span>
+            </div>
+
+            <div class="hk2-main-block" data-anim="2">
+              <span class="hk2-eyebrow" data-editable data-text-id="h2-05">Cuando el arte sale del marco</span>
+              <h1 class="hk2-wordmark" data-editable data-text-id="h2-06">
+                AROCENA<span>a la mesa</span>
+              </h1>
+              <p class="hk2-statement" data-editable data-text-id="h2-07">
+                «¿Cuándo fue la última vez que ir al museo fue tu plan favorito de viernes por la noche?»
+              </p>
+              <p class="hk2-sub" data-editable data-text-id="h2-08">
+                Cenas temáticas y encuentros sensoriales que unen las exposiciones del museo con la cocina contemporánea de La Laguna.
+              </p>
+            </div>
+
+            <div class="hk2-bottom-meta" data-anim="3">
+              <span data-editable data-text-id="h2-09">El arte también se saborea</span>
+              <span data-editable data-text-id="h2-10">01 · Hook</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="hook-style-bar" data-style-controls="hook-2">
+        <div class="hs-group">
+          <span class="hs-label">Fondo:</span>
+          <button type="button" class="hs-swatch" data-set-bg="#FAF5EC" style="background:#FAF5EC;" title="Crema luminoso"></button>
+          <button type="button" class="hs-swatch is-active" data-set-bg="#EFE6D8" style="background:#EFE6D8;" title="Beige cálido"></button>
+          <button type="button" class="hs-swatch" data-set-bg="#E5D7C2" style="background:#E5D7C2;" title="Arena"></button>
+          <button type="button" class="hs-swatch" data-set-bg="#D9C5AD" style="background:#D9C5AD;" title="Café claro"></button>
+        </div>
+        <div class="hs-group">
+          <span class="hs-label">Tipografía:</span>
+          <button type="button" class="hs-font-btn is-active" data-set-font="editorial">Cormorant</button>
+          <button type="button" class="hs-font-btn" data-set-font="serif">Instrument</button>
+          <button type="button" class="hs-font-btn" data-set-font="sans">Manrope</button>
+        </div>
+        <div class="hs-group">
+          <span class="hs-label">Acento:</span>
+          <button type="button" class="hs-swatch is-active" data-set-accent="#6A2A35" style="background:#6A2A35;" title="Vino"></button>
+          <button type="button" class="hs-swatch" data-set-accent="#B66143" style="background:#B66143;" title="Terracota"></button>
+          <button type="button" class="hs-swatch" data-set-accent="#687049" style="background:#687049;" title="Oliva"></button>
+          <button type="button" class="hs-swatch" data-set-accent="#322118" style="background:#322118;" title="Chocolate"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
          SLIDE 01 · PORTADA (CON FOTO EDITABLE)
          =================================================================== -->
-    <div class="slide-wrap is-current" data-slide="1">
+    <div class="slide-wrap" data-slide="1">
       <div class="slide-meta">
         <span>01 · Portada</span>
         <span>Foto de fondo editable + título principal</span>
@@ -4287,10 +4930,11 @@
       const editableTexts = Array.from(document.querySelectorAll('[data-editable]'));
       const editableImgs = Array.from(document.querySelectorAll('img[data-editable-img]'));
 
-      // Asignar IDs estables a cada texto y guardar valores originales
+      // Asignar IDs estables a cada texto sin alterar t-001..t-413 existentes
       const defaultTexts = {};
-      editableTexts.forEach((el, idx) => {
-        const key = 't-' + String(idx + 1).padStart(3, '0');
+      let autoTextIdx = 0;
+      editableTexts.forEach((el) => {
+        const key = el.dataset.textId || ('t-' + String(++autoTextIdx).padStart(3, '0'));
         el.dataset.textId = key;
         defaultTexts[key] = el.innerHTML;
       });
@@ -4411,6 +5055,13 @@
           }
           img.style.objectPosition = saved.pos || 'center center';
           applyImageRemovedUI(img, Boolean(saved.hidden));
+        });
+
+        // Aplicar estilos personalizados (fondo, tipografía, acento) de las 2 opciones de Hook
+        ['hook-1', 'hook-2'].forEach((hk) => {
+          const styleKey = 'style-' + hk;
+          if (skipFocused && Object.prototype.hasOwnProperty.call(pendingImgs, styleKey)) return;
+          applyHookStyle(hk, imgs[styleKey] || null);
         });
       }
 
@@ -4752,12 +5403,81 @@
           w.classList.toggle('is-section-hidden', hide);
         });
         const divider = document.getElementById('nueva-edicion');
-        if (divider) divider.style.display = sec === 'original' ? 'none' : '';
+        if (divider) divider.style.display = (sec === 'original' || sec === 'hook') ? 'none' : '';
+        const hookDiv = document.getElementById('opciones-hook');
+        if (hookDiv) hookDiv.style.display = (sec === 'original' || sec === 'nueva') ? 'none' : '';
         current = 0;
         showSlide(0);
       }
 
       sectionBtns.forEach((btn) => btn.addEventListener('click', () => setSection(btn.dataset.sectionFilter)));
+
+      const compareHooksBtn = document.getElementById('compare-hooks-grid');
+      if (compareHooksBtn) {
+        compareHooksBtn.addEventListener('click', () => {
+          setSection('hook');
+          setMode('grid');
+        });
+      }
+
+      // --- Controles individuales de estilo para las 2 opciones de Hook (fondo, tipografía, acento) ---
+      const HOOK_FONTS = {
+        editorial: "var(--font-editorial)",
+        serif: "var(--font-serif)",
+        sans: "var(--font-sans)"
+      };
+      const hookStyleState = {
+        'hook-1': { bg: '#FAF5EC', font: 'editorial', accent: '#6A2A35' },
+        'hook-2': { bg: '#EFE6D8', font: 'editorial', accent: '#6A2A35' }
+      };
+
+      function applyHookStyle(hk, st) {
+        const slideEl = document.querySelector('[data-hook-style="' + hk + '"]');
+        const barEl = document.querySelector('[data-style-controls="' + hk + '"]');
+        if (!slideEl) return;
+        const defaults = hk === 'hook-1'
+          ? { bg: '#FAF5EC', font: 'editorial', accent: '#6A2A35' }
+          : { bg: '#EFE6D8', font: 'editorial', accent: '#6A2A35' };
+        const merged = Object.assign({}, defaults, st || {});
+        hookStyleState[hk] = merged;
+        slideEl.style.setProperty('--hk-bg', merged.bg);
+        slideEl.style.setProperty('--hk-accent', merged.accent);
+        slideEl.style.setProperty('--hk-title-font', HOOK_FONTS[merged.font] || HOOK_FONTS.editorial);
+        if (barEl) {
+          barEl.querySelectorAll('[data-set-bg]').forEach((b) => b.classList.toggle('is-active', b.dataset.setBg === merged.bg));
+          barEl.querySelectorAll('[data-set-font]').forEach((b) => b.classList.toggle('is-active', b.dataset.setFont === merged.font));
+          barEl.querySelectorAll('[data-set-accent]').forEach((b) => b.classList.toggle('is-active', b.dataset.setAccent === merged.accent));
+        }
+      }
+
+      function saveHookStyle(hk) {
+        pendingImgs['style-' + hk] = Object.assign({}, hookStyleState[hk]);
+        saveLocalSnapshot();
+        setSyncStatus('Guardando estilo…', 'saving');
+        scheduleFlush(250);
+      }
+
+      document.querySelectorAll('[data-style-controls]').forEach((bar) => {
+        const hk = bar.dataset.styleControls;
+        bar.querySelectorAll('[data-set-bg]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            applyHookStyle(hk, Object.assign({}, hookStyleState[hk], { bg: btn.dataset.setBg }));
+            saveHookStyle(hk);
+          });
+        });
+        bar.querySelectorAll('[data-set-font]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            applyHookStyle(hk, Object.assign({}, hookStyleState[hk], { font: btn.dataset.setFont }));
+            saveHookStyle(hk);
+          });
+        });
+        bar.querySelectorAll('[data-set-accent]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            applyHookStyle(hk, Object.assign({}, hookStyleState[hk], { accent: btn.dataset.setAccent }));
+            saveHookStyle(hk);
+          });
+        });
+      });
 
       const jumpPresentNueva = document.getElementById('jump-present-nueva');
       if (jumpPresentNueva) {
@@ -5069,7 +5789,7 @@
       const imgRestoreOne = document.getElementById('img-restore-one');
       const imgGalleryGrid = document.getElementById('img-gallery-grid');
 
-      const MEDIA_BOX_SELECTOR = '.split-media, .ed-cover__right, .ed-portrait-card, .ed-evidence-box, .ed-prop-media, .ed-card__media, .browser-screen, .duo-photo-box, .ed-dip-photo, .ed-demo-stage';
+      const MEDIA_BOX_SELECTOR = '.split-media, .ed-cover__right, .ed-portrait-card, .ed-evidence-box, .ed-prop-media, .ed-card__media, .browser-screen, .duo-photo-box, .ed-dip-photo, .ed-demo-stage, .hk1-dish-frame, .hk1-inset-photo, .hk2-arch-museum, .hk2-plate-overlap';
       const LAYOUT_GRID_SELECTOR = '.split-layout, .ed-cover, .ed-prop-split, .ed-profile-split, .ed-studio-grid, .ed-proto-grid, .ed-diptych';
 
       function getRestorePillForSlide(slideEl) {
