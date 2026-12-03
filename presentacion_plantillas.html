@@ -315,7 +315,65 @@
     }
 
     .img-is-hidden {
-      opacity: 0 !important;
+      display: none !important;
+    }
+
+    .is-media-removed {
+      display: none !important;
+    }
+
+    .layout-no-media {
+      grid-template-columns: 1fr !important;
+    }
+
+    .img-del-btn {
+      display: none;
+      position: absolute;
+      top: 1.2cqw;
+      left: 1.2cqw;
+      z-index: 16;
+      padding: 0.5cqw 0.9cqw;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 155, 155, 0.55);
+      background: rgba(84, 24, 32, 0.92);
+      color: #FFD9D9;
+      font-family: var(--font-sans);
+      font-size: 0.96cqw;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 150ms ease, background 150ms ease;
+    }
+
+    .img-del-btn:hover { background: #A83242; color: #fff; transform: scale(1.04); }
+    .img-del-btn--cover { top: auto; bottom: 4.8cqw; left: 5.5cqw; }
+
+    .img-restore-pill {
+      display: none;
+      position: absolute;
+      top: 1.1cqw;
+      right: 1.2cqw;
+      z-index: 18;
+      padding: 0.45cqw 0.95cqw;
+      border-radius: 999px;
+      border: 1px dashed rgba(215, 197, 165, 0.72);
+      background: rgba(23, 18, 15, 0.88);
+      color: var(--sand);
+      font-family: var(--font-sans);
+      font-size: 0.92cqw;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .img-restore-pill:hover { background: var(--sand); color: var(--charcoal); }
+
+    body.is-editing .img-del-btn { display: inline-flex; align-items: center; gap: 0.35cqw; }
+    body.is-editing .img-restore-pill.is-visible { display: inline-flex; align-items: center; gap: 0.35cqw; }
+
+    @media print {
+      .img-del-btn, .img-restore-pill { display: none !important; }
     }
 
     /* Botón flotante para editar imágenes (solo en modo edición) */
@@ -4150,7 +4208,7 @@
         <div class="img-modal__row">
           <input type="file" id="img-file-input" accept="image/*" style="display:none;" />
           <button type="button" class="t-btn t-btn--primary" id="img-upload-btn">Elegir archivo de tu Mac</button>
-          <button type="button" class="t-btn" id="img-toggle-hide">Ocultar / mostrar imagen</button>
+          <button type="button" class="t-btn" id="img-toggle-hide" style="border-color:rgba(244,155,155,0.45); color:#FFD4D4;">🗑 Borrar imagen completamente</button>
           <button type="button" class="t-btn t-btn--ghost" id="img-restore-one">Restaurar original</button>
         </div>
       </div>
@@ -4352,7 +4410,7 @@
             img.setAttribute('src', saved.src);
           }
           img.style.objectPosition = saved.pos || 'center center';
-          img.classList.toggle('img-is-hidden', Boolean(saved.hidden));
+          applyImageRemovedUI(img, Boolean(saved.hidden));
         });
       }
 
@@ -5011,6 +5069,85 @@
       const imgRestoreOne = document.getElementById('img-restore-one');
       const imgGalleryGrid = document.getElementById('img-gallery-grid');
 
+      const MEDIA_BOX_SELECTOR = '.split-media, .ed-cover__right, .ed-portrait-card, .ed-evidence-box, .ed-prop-media, .ed-card__media, .browser-screen, .duo-photo-box, .ed-dip-photo, .ed-demo-stage';
+      const LAYOUT_GRID_SELECTOR = '.split-layout, .ed-cover, .ed-prop-split, .ed-profile-split, .ed-studio-grid, .ed-proto-grid, .ed-diptych';
+
+      function getRestorePillForSlide(slideEl) {
+        if (!slideEl) return null;
+        let pill = slideEl.querySelector('.img-restore-pill');
+        if (!pill) {
+          pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'img-restore-pill';
+          pill.textContent = '+ Restaurar foto borrada';
+          pill.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const removedImgs = Array.from(slideEl.querySelectorAll('img[data-editable-img].img-is-hidden'));
+            removedImgs.forEach((imgEl) => {
+              applyImageRemovedUI(imgEl, false);
+              queueImgEdit(imgEl);
+            });
+          });
+          slideEl.appendChild(pill);
+        }
+        return pill;
+      }
+
+      function applyImageRemovedUI(imgEl, removed) {
+        if (!imgEl) return;
+        imgEl.classList.toggle('img-is-hidden', removed);
+        const slideEl = imgEl.closest('.slide');
+
+        // Caso 1: foto de fondo (portada / cierre)
+        if (imgEl.classList.contains('bg-photo') || (imgEl.parentElement && imgEl.parentElement.classList.contains('ed-close-photo'))) {
+          const parent = imgEl.parentElement;
+          const scrim = parent && parent.querySelector('.bg-scrim, .ed-close-scrim');
+          if (scrim) scrim.classList.toggle('is-media-removed', removed);
+          const trigger = parent && parent.querySelector('[data-img-trigger="' + imgEl.dataset.imgId + '"]');
+          if (trigger) trigger.classList.toggle('is-media-removed', removed);
+          const delBtn = parent && parent.querySelector('[data-img-delete="' + imgEl.dataset.imgId + '"]');
+          if (delBtn) delBtn.classList.toggle('is-media-removed', removed);
+        } else {
+          // Caso 2: contenedor de imagen dedicado (colapsa por completo sin dejar hueco negro)
+          const mediaBox = imgEl.closest(MEDIA_BOX_SELECTOR);
+          if (mediaBox) {
+            mediaBox.classList.toggle('is-media-removed', removed);
+            const gridParent = mediaBox.parentElement && mediaBox.parentElement.closest(LAYOUT_GRID_SELECTOR);
+            if (gridParent && gridParent === mediaBox.parentElement) {
+              const allSiblingsMedia = Array.from(gridParent.children).filter((c) => c.matches(MEDIA_BOX_SELECTOR));
+              const allRemoved = allSiblingsMedia.length > 0 && allSiblingsMedia.every((c) => c.classList.contains('is-media-removed'));
+              gridParent.classList.toggle('layout-no-media', allRemoved);
+            }
+          }
+        }
+
+        // Mostrar botón discreto para restaurar (solo visible en modo edición)
+        if (slideEl) {
+          const anyRemoved = slideEl.querySelectorAll('img[data-editable-img].img-is-hidden').length > 0;
+          const pill = getRestorePillForSlide(slideEl);
+          if (pill) pill.classList.toggle('is-visible', anyRemoved);
+        }
+      }
+
+      // Agregar botón directo «✕ Borrar» junto a cada botón «✎ Cambiar foto»
+      document.querySelectorAll('[data-img-trigger]').forEach((editTrigger) => {
+        const imgId = editTrigger.dataset.imgTrigger;
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'img-del-btn' + (editTrigger.classList.contains('img-edit-btn--cover') ? ' img-del-btn--cover' : '');
+        delBtn.dataset.imgDelete = imgId;
+        delBtn.title = 'Borrar esta imagen completamente';
+        delBtn.textContent = '✕ Borrar';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const target = document.querySelector('img[data-img-id="' + imgId + '"]');
+          if (!target) return;
+          applyImageRemovedUI(target, true);
+          queueImgEdit(target);
+        });
+        editTrigger.insertAdjacentElement('afterend', delBtn);
+      });
+
       GALLERY.forEach((item) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -5019,7 +5156,7 @@
         btn.addEventListener('click', () => {
           if (!activeImg) return;
           activeImg.setAttribute('src', item.src);
-          activeImg.classList.remove('img-is-hidden');
+          applyImageRemovedUI(activeImg, false);
           queueImgEdit(activeImg);
           closeImgModal();
         });
@@ -5071,7 +5208,7 @@
         try {
           const dataUrl = await compressImageFile(file);
           target.setAttribute('src', dataUrl);
-          target.classList.remove('img-is-hidden');
+          applyImageRemovedUI(target, false);
           queueImgEdit(target);
           closeImgModal();
         } catch (err) {
@@ -5083,14 +5220,15 @@
         const url = imgUrlInput.value.trim();
         if (!url || !activeImg) return;
         activeImg.setAttribute('src', url);
-        activeImg.classList.remove('img-is-hidden');
+        applyImageRemovedUI(activeImg, false);
         queueImgEdit(activeImg);
         closeImgModal();
       });
 
       imgToggleHide.addEventListener('click', () => {
         if (!activeImg) return;
-        activeImg.classList.toggle('img-is-hidden');
+        const nextRemoved = !activeImg.classList.contains('img-is-hidden');
+        applyImageRemovedUI(activeImg, nextRemoved);
         queueImgEdit(activeImg);
         closeImgModal();
       });
@@ -5101,7 +5239,7 @@
         if (def) {
           activeImg.setAttribute('src', def.src);
           activeImg.style.objectPosition = def.pos;
-          activeImg.classList.remove('img-is-hidden');
+          applyImageRemovedUI(activeImg, false);
           queueImgEdit(activeImg);
         }
         closeImgModal();
